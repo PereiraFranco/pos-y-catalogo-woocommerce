@@ -1,0 +1,949 @@
+/**
+ * Catálogo con filtros.
+ *
+ * Todo cuelga de .micat para no pisarle nada al tema ni a los seis paquetes de
+ * addons que el sitio ya carga.
+ */
+
+.micat {
+	--micat-color: #2563eb;
+	--micat-gap: 20px;
+	--micat-card-bg: #fff;
+	--micat-card-radio: 12px;
+	--micat-foto-prop: 1;
+	--micat-texto: #1f2937;
+	--micat-precio: #111827;
+	--micat-borde: #e5e7eb;
+	--micat-suave: #6b7280;
+	--micat-cols: 4;
+	--micat-cols-tab: 3;
+	--micat-cols-cel: 2;
+
+	box-sizing: border-box;
+	color: var(--micat-texto);
+}
+
+.micat *,
+
+
+.micat *::before,
+
+
+.micat *::after {
+	box-sizing: inherit;
+}
+
+/* Elementor trae un reset donde [type="button"] pisa a [hidden]: con .micat
+   adelante el atributo vuelve a mandar. */
+.micat [hidden] {
+	display: none;
+}
+
+.micat .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.micat .micat-titulo {
+	margin: 0 0 16px;
+}
+
+/* ---------- Barra de arriba ---------- */
+
+.micat .micat-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+	margin-bottom: 20px;
+}
+
+.micat .micat-buscar {
+	position: relative;
+	flex: 1 1 260px;
+	min-width: 0;
+}
+
+.micat .micat-buscar input[type="search"] {
+	width: 100%;
+	height: 44px;
+	padding: 0 40px 0 40px;
+	font-size: 15px;
+	line-height: 44px;
+	color: inherit;
+	background: #fff;
+	border: 1px solid var(--micat-borde);
+	border-radius: 999px;
+	appearance: none;
+}
+
+.micat .micat-buscar input[type="search"]::-webkit-search-cancel-button {
+	display: none;
+}
+
+.micat .micat-buscar input[type="search"]:focus {
+	border-color: var(--micat-color);
+	outline: 2px solid color-mix(in srgb, var(--micat-color) 25%, transparent);
+	outline-offset: 1px;
+}
+
+.micat .micat-buscar-icono {
+	position: absolute;
+	top: 50%;
+	left: 14px;
+	width: 18px;
+	height: 18px;
+	pointer-events: none;
+	fill: none;
+	stroke: var(--micat-suave);
+	stroke-width: 2;
+	stroke-linecap: round;
+	transform: translateY(-50%);
+}
+
+.micat .micat-buscar-limpiar {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	font-size: 20px;
+	line-height: 1;
+	color: var(--micat-suave);
+	cursor: pointer;
+	background: none;
+	border: 0;
+	border-radius: 50%;
+	transform: translateY(-50%);
+}
+
+.micat .micat-buscar-limpiar:hover {
+	background: #f3f4f6;
+}
+
+/* A la derecha también cuando no hay buscador al lado, como en la búsqueda. */
+.micat .micat-orden {
+	margin-left: auto;
+}
+
+.micat .micat-orden select {
+	height: 44px;
+	padding: 0 32px 0 12px;
+	font-size: 14px;
+	background-color: #fff;
+	border: 1px solid var(--micat-borde);
+	border-radius: 8px;
+}
+
+.micat .micat-abrir-filtros {
+	display: none;
+	gap: 8px;
+	align-items: center;
+	height: 44px;
+	padding: 0 16px;
+	font-size: 14px;
+	font-weight: 600;
+	color: inherit;
+	cursor: pointer;
+	background: #fff;
+	border: 1px solid var(--micat-borde);
+	border-radius: 8px;
+}
+
+.micat .micat-abrir-filtros svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+
+.micat .micat-abrir-n {
+	min-width: 20px;
+	height: 20px;
+	padding: 0 6px;
+	font-size: 12px;
+	line-height: 20px;
+	color: #fff;
+	text-align: center;
+	background: var(--micat-color);
+	border-radius: 999px;
+}
+
+.micat .micat-boton-filtrar {
+	height: 44px;
+}
+
+/* ---------- Disposición ---------- */
+
+.micat .micat-layout {
+	display: grid;
+	grid-template-columns: 260px minmax(0, 1fr);
+	gap: 28px;
+	align-items: start;
+}
+
+.micat.micat-pos-arriba .micat-layout,
+
+
+.micat.micat-pos-cajon .micat-layout {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.micat .micat-panel-wrap {
+	position: sticky;
+	top: 20px;
+}
+
+.micat.micat-pos-cajon .micat-panel-wrap {
+	display: none;
+}
+
+.micat.micat-pos-arriba .micat-panel-wrap {
+	position: static;
+}
+
+.micat .micat-panel {
+	padding: 18px;
+	background: #fff;
+	border: 1px solid var(--micat-borde);
+	border-radius: 14px;
+}
+
+.micat.micat-pos-arriba .micat-panel {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 28px;
+	align-items: flex-start;
+}
+
+.micat.micat-pos-arriba .micat-panel-cabecera {
+	display: none;
+}
+
+.micat.micat-pos-arriba .micat-grupo {
+	flex: 0 1 220px;
+	margin: 0;
+	border: 0;
+}
+
+.micat .micat-panel-cabecera {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 12px;
+}
+
+.micat .micat-panel-cabecera h3 {
+	margin: 0;
+	font-size: 16px;
+}
+
+.micat .micat-cerrar-filtros {
+	display: none;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	font-size: 26px;
+	line-height: 1;
+	color: var(--micat-suave);
+	cursor: pointer;
+	background: none;
+	border: 0;
+}
+
+.micat .micat-limpiar {
+	margin-bottom: 14px;
+	font-size: 13px;
+	color: var(--micat-color);
+	text-decoration: underline;
+	cursor: pointer;
+	background: none;
+	border: 0;
+	padding: 0;
+}
+
+/* ---------- Grupos de filtros ---------- */
+
+.micat .micat-grupo + .micat-grupo {
+	padding-top: 14px;
+	margin-top: 14px;
+	border-top: 1px solid var(--micat-borde);
+}
+
+.micat .micat-grupo-titulo {
+	margin: 0 0 8px;
+	font-size: 13px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--micat-suave);
+}
+
+.micat .micat-grupo-scroll .micat-grupo-cuerpo {
+	max-height: 240px;
+	overflow-y: auto;
+}
+
+.micat .micat-opciones {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.micat .micat-opcion {
+	margin: 0;
+}
+
+.micat .micat-opcion label {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding: 5px 4px;
+	font-size: 14px;
+	line-height: 1.3;
+	cursor: pointer;
+	border-radius: 6px;
+}
+
+.micat .micat-opcion label:hover {
+	background: #f9fafb;
+}
+
+.micat .micat-opcion input {
+	flex: 0 0 auto;
+	margin: 0;
+	accent-color: var(--micat-color);
+}
+
+.micat .micat-opcion-nombre {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.micat .micat-opcion-n {
+	flex: 0 0 auto;
+	font-size: 12px;
+	color: var(--micat-suave);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Una opción que daría cero se deja ver,apagada: que desaparezca hace que la
+   lista salte justo cuando se la está leyendo. */
+.micat .micat-opcion-vacia label {
+	color: #9ca3af;
+	cursor: not-allowed;
+}
+
+.micat .micat-opcion-vacia label:hover {
+	background: none;
+}
+
+.micat .micat-rango {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-top: 10px;
+}
+
+.micat .micat-rango input {
+	width: 100%;
+	min-width: 0;
+	height: 36px;
+	padding: 0 8px;
+	font-size: 14px;
+	background: #fff;
+	border: 1px solid var(--micat-borde);
+	border-radius: 8px;
+}
+
+.micat .micat-rango-sep {
+	color: var(--micat-suave);
+}
+
+.micat .micat-rango-nota {
+	margin: 8px 0 0;
+	font-size: 12px;
+	color: var(--micat-suave);
+}
+
+/* ---------- Fichas de filtros puestos ---------- */
+
+.micat .micat-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 14px;
+}
+
+.micat .micat-chip {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	padding: 5px 10px;
+	font-size: 13px;
+	line-height: 1.2;
+	color: var(--micat-color);
+	text-decoration: none;
+	background: color-mix(in srgb, var(--micat-color) 10%, #fff);
+	border: 1px solid color-mix(in srgb, var(--micat-color) 30%, #fff);
+	border-radius: 999px;
+}
+
+.micat .micat-chip:hover {
+	background: color-mix(in srgb, var(--micat-color) 18%, #fff);
+}
+
+.micat .micat-chip-x {
+	font-size: 15px;
+	line-height: 1;
+}
+
+.micat .micat-chip-todo {
+	color: var(--micat-suave);
+	background: none;
+	border-color: var(--micat-borde);
+}
+
+.micat .micat-cuenta {
+	margin: 0 0 14px;
+	font-size: 14px;
+	color: var(--micat-suave);
+}
+
+.micat .micat-aviso {
+	padding: 10px 12px;
+	margin: 0 0 14px;
+	font-size: 13px;
+	background: #fffbeb;
+	border: 1px solid #fcd34d;
+	border-radius: 8px;
+}
+
+/* ---------- Grilla ---------- */
+
+.micat .micat-grid {
+	display: grid;
+	grid-template-columns: repeat(var(--micat-cols), minmax(0, 1fr));
+	gap: var(--micat-gap);
+	/* Todas las filas con la misma altura: es lo que hoy hace que las tarjetas
+	   queden desparejas. */
+	grid-auto-rows: 1fr;
+}
+
+.micat .micat-card {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	background: var(--micat-card-bg);
+	border: 1px solid var(--micat-borde);
+	border-radius: var(--micat-card-radio);
+	transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.micat .micat-card:hover {
+	box-shadow: 0 8px 24px rgba(17, 24, 39, 0.1);
+	transform: translateY(-2px);
+}
+
+.micat .micat-card-foto {
+	position: relative;
+	display: block;
+	aspect-ratio: var(--micat-foto-prop);
+	background: #fff;
+}
+
+.micat .micat-card-foto img,
+
+
+.micat .micat-card-img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	/* contain y no cover: son fotos de producto sobre fondo blanco, y recortarlas
+	   les come el borde. */
+	object-fit: contain;
+	padding: 10px;
+	margin: 0;
+}
+
+.micat .micat-card-agotado .micat-card-foto img {
+	opacity: 0.55;
+}
+
+.micat .micat-insignias {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	align-items: flex-start;
+}
+
+.micat .micat-insignia {
+	padding: 3px 8px;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.4;
+	color: #fff;
+	letter-spacing: 0.02em;
+	border-radius: 999px;
+}
+
+.micat .micat-insignia-oferta {
+	background: #dc2626;
+}
+
+.micat .micat-insignia-agotado {
+	background: #6b7280;
+}
+
+.micat .micat-card-cuerpo {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 14px 14px;
+}
+
+.micat .micat-card-titulo {
+	/* La imagen manda y el nombre es secundario: al revés de como está hoy, donde
+	   el título es más grande que la foto. */
+	margin: 0;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.35;
+	/* Dos líneas y puntos suspensivos; el nombre completo queda en el title. */
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	min-height: 2.7em;
+}
+
+.micat .micat-card-titulo a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.micat .micat-card-titulo a:hover {
+	color: var(--micat-color);
+}
+
+.micat .micat-card-precio {
+	margin-top: auto;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--micat-precio);
+}
+
+.micat .micat-card-precio del {
+	margin-right: 6px;
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--micat-suave);
+}
+
+.micat .micat-card-precio ins {
+	text-decoration: none;
+}
+
+.micat .micat-boton {
+	display: inline-block;
+	width: 100%;
+	padding: 9px 12px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: #fff;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	background: var(--micat-color);
+	border: 1px solid var(--micat-color);
+	border-radius: 8px;
+}
+
+.micat .micat-boton:hover {
+	color: #fff;
+	filter: brightness(0.92);
+}
+
+.micat .micat-boton-ver {
+	color: var(--micat-color);
+	background: none;
+}
+
+.micat .micat-boton-ver:hover {
+	color: #fff;
+	background: var(--micat-color);
+}
+
+.micat .micat-boton.added {
+	opacity: 0.7;
+}
+
+.micat .added_to_cart {
+	display: block;
+	margin-top: 6px;
+	font-size: 13px;
+	text-align: center;
+}
+
+/* ---------- Sin resultados ---------- */
+
+.micat .micat-vacio {
+	padding: 40px 20px;
+	text-align: center;
+	background: #f9fafb;
+	border: 1px dashed var(--micat-borde);
+	border-radius: 14px;
+}
+
+.micat .micat-vacio p {
+	margin: 0 0 14px;
+	color: var(--micat-suave);
+}
+
+.micat .micat-vacio .micat-boton {
+	width: auto;
+	padding: 9px 20px;
+}
+
+/* ---------- Paginación ---------- */
+
+.micat .micat-pag {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	justify-content: center;
+	margin-top: 28px;
+}
+
+.micat .micat-pag-item {
+	min-width: 38px;
+	padding: 8px 10px;
+	font-size: 14px;
+	color: inherit;
+	text-align: center;
+	text-decoration: none;
+	background: #fff;
+	border: 1px solid var(--micat-borde);
+	border-radius: 8px;
+}
+
+.micat .micat-pag-item:hover {
+	border-color: var(--micat-color);
+}
+
+.micat .micat-pag-actual {
+	font-weight: 700;
+	color: #fff;
+	background: var(--micat-color);
+	border-color: var(--micat-color);
+}
+
+.micat .micat-pag-apagado {
+	color: #9ca3af;
+	background: #f9fafb;
+}
+
+.micat .micat-pag-salto {
+	padding: 0 4px;
+	color: var(--micat-suave);
+}
+
+/* ---------- Mientras carga ---------- */
+
+.micat .micat-main {
+	position: relative;
+}
+
+.micat.micat-cargando .micat-grid {
+	opacity: 0.45;
+	pointer-events: none;
+}
+
+.micat .micat-fantasmas {
+	display: grid;
+	grid-template-columns: repeat(var(--micat-cols), minmax(0, 1fr));
+	gap: var(--micat-gap);
+}
+
+.micat .micat-fantasma {
+	border: 1px solid var(--micat-borde);
+	border-radius: var(--micat-card-radio);
+	overflow: hidden;
+}
+
+.micat .micat-fantasma-foto {
+	aspect-ratio: var(--micat-foto-prop);
+	background: linear-gradient(90deg, #f3f4f6 25%, #e9ebef 37%, #f3f4f6 63%);
+	background-size: 400% 100%;
+	animation: micat-brillo 1.3s ease-in-out infinite;
+}
+
+.micat .micat-fantasma-linea {
+	height: 12px;
+	margin: 12px 14px;
+	background: linear-gradient(90deg, #f3f4f6 25%, #e9ebef 37%, #f3f4f6 63%);
+	background-size: 400% 100%;
+	border-radius: 4px;
+	animation: micat-brillo 1.3s ease-in-out infinite;
+}
+
+.micat .micat-fantasma-linea.corta {
+	width: 45%;
+}
+
+@keyframes micat-brillo {
+	0% {
+		background-position: 100% 50%;
+	}
+
+	100% {
+		background-position: 0 50%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.micat .micat-fantasma-foto,
+	.micat .micat-fantasma-linea {
+		animation: none;
+	}
+
+	.micat .micat-card {
+		transition: none;
+	}
+}
+
+/* ---------- Páginas propias: categorías, búsqueda y ficha ---------- */
+
+/* El mismo margen que tiene el widget en /productos/. */
+.micat-pagina {
+	padding: 24px 32px 56px;
+}
+
+.micat-pagina .woocommerce-breadcrumb {
+	margin: 0 0 12px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.micat-pagina .woocommerce-breadcrumb a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.micat-pagina .woocommerce-breadcrumb a:hover {
+	color: #1f2937;
+	text-decoration: underline;
+}
+
+.micat-pagina .micat-pagina-titulo {
+	margin: 0 0 20px;
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: #1f2937;
+}
+
+.micat-pagina .micat-pagina-desc {
+	max-width: 70ch;
+	margin: -8px 0 20px;
+	color: #6b7280;
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1024px) {
+	.micat .micat-grid,
+	.micat .micat-fantasmas {
+		grid-template-columns: repeat(var(--micat-cols-tab), minmax(0, 1fr));
+	}
+
+	.micat .micat-layout {
+		grid-template-columns: 200px minmax(0, 1fr);
+		gap: 20px;
+	}
+
+	/* Con el panel al lado, en una tablet a cada tarjeta le quedan unos 165px:
+	   con el tamaño de escritorio "Ver producto" se parte en dos líneas y la
+	   tarjeta queda desprolija. */
+	.micat .micat-card-cuerpo {
+		gap: 6px;
+		padding: 10px 10px 12px;
+	}
+
+	.micat .micat-card-titulo {
+		font-size: 13px;
+	}
+
+	.micat .micat-card-precio {
+		font-size: 15px;
+	}
+
+	.micat .micat-boton {
+		padding: 8px 6px;
+		font-size: 13px;
+	}
+}
+
+/* ---------- Teléfono: los filtros pasan a un cajón ----------
+   El corte es el de Elementor (teléfono hasta 767, tablet hasta 1024), para
+   que las columnas por dispositivo del widget signifiquen lo mismo acá que en
+   el resto del sitio. */
+
+@media (max-width: 767px) {
+	.micat-pagina {
+		padding: 16px 16px 40px;
+	}
+
+	.micat-pagina .micat-pagina-titulo {
+		font-size: 24px;
+	}
+
+	.micat .micat-grid,
+	.micat .micat-fantasmas {
+		grid-template-columns: repeat(var(--micat-cols-cel), minmax(0, 1fr));
+		--micat-gap: 12px;
+	}
+
+	.micat .micat-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.micat .micat-abrir-filtros {
+		display: inline-flex;
+	}
+
+	.micat .micat-orden {
+		flex: 1 1 auto;
+	}
+
+	.micat .micat-orden select {
+		width: 100%;
+	}
+
+	/* El cajón: fuera de pantalla hasta que se abre,	y sin position:fixed en el
+	   panel mismo para que el scroll de adentro siga siendo el del panel. */
+	.micat .micat-panel-wrap {
+		position: fixed;
+		inset: 0;
+		z-index: 99999;
+		display: flex;
+		align-items: flex-end;
+		visibility: hidden;
+		background: rgba(17, 24, 39, 0.45);
+		opacity: 0;
+		transition: opacity 0.2s ease, visibility 0.2s ease;
+	}
+
+	.micat.micat-abierto .micat-panel-wrap {
+		visibility: visible;
+		opacity: 1;
+	}
+
+	.micat .micat-panel {
+		width: 100%;
+		max-height: 85vh;
+		overflow-y: auto;
+		border: 0;
+		border-radius: 16px 16px 0 0;
+		transform: translateY(100%);
+		transition: transform 0.25s ease;
+		padding-bottom: calc(18px + env(safe-area-inset-bottom));
+	}
+
+	.micat.micat-abierto .micat-panel {
+		transform: translateY(0);
+	}
+
+	.micat.micat-pos-arriba .micat-panel,
+
+
+	.micat.micat-pos-cajon .micat-panel {
+		display: block;
+	}
+
+	.micat.micat-pos-arriba .micat-panel-cabecera,
+
+
+	.micat.micat-pos-cajon .micat-panel-cabecera {
+		display: flex;
+	}
+
+	.micat.micat-pos-arriba .micat-grupo,
+
+
+	.micat.micat-pos-cajon .micat-grupo {
+		flex: none;
+	}
+
+	.micat.micat-pos-arriba .micat-grupo + .micat-grupo,
+
+
+	.micat.micat-pos-cajon .micat-grupo + .micat-grupo {
+		padding-top: 14px;
+		margin-top: 14px;
+		border-top: 1px solid var(--micat-borde);
+	}
+
+	.micat .micat-cerrar-filtros {
+		display: block;
+	}
+
+	.micat .micat-grupo-scroll .micat-grupo-cuerpo {
+		max-height: none;
+	}
+
+	.micat .micat-card-cuerpo {
+		padding: 10px 10px 12px;
+	}
+
+	.micat .micat-card-precio {
+		font-size: 15px;
+	}
+}
+
+@media (max-width: 420px) {
+	.micat .micat-buscar {
+		flex: 1 1 100%;
+	}
+}
+
+/* Los navegadores sin color-mix (Safari viejo) necesitan un color de verdad. */
+@supports not (color: color-mix(in srgb,
+
+
+red 50%,
+
+
+blue)) {
+	.micat .micat-chip {
+		color: var(--micat-color);
+		background: #f3f4f6;
+		border-color: var(--micat-borde);
+	}
+
+	.micat .micat-buscar input[type="search"]:focus {
+		outline-color: var(--micat-color);
+	}
+}

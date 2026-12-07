@@ -1,0 +1,295 @@
+/* Ventana de alta rápida de productos */
+
+.miposq {
+	position: fixed;
+	inset: 0;
+	z-index: 100100;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+}
+
+.miposq[hidden] {
+	display: none;
+}
+
+body.miposq-open {
+	overflow: hidden;
+}
+
+.miposq__backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.55);
+}
+
+.miposq__box {
+	position: relative;
+	background: #fff;
+	border-radius: 8px;
+	width: min(720px, 100%);
+	max-height: 88vh;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+	font-size: 14px;
+	color: #1d2327;
+}
+
+.miposq__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 20px;
+	border-bottom: 1px solid #e5e7eb;
+}
+
+.miposq__head h2 {
+	margin: 0;
+	font-size: 17px;
+}
+
+.miposq__x {
+	background: none;
+	border: 0;
+	font-size: 26px;
+	line-height: 1;
+	cursor: pointer;
+	color: #6b7280;
+	padding: 0 4px;
+}
+
+.miposq__body {
+	padding: 18px 20px;
+	overflow-y: auto;
+}
+
+.miposq__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+}
+
+
+.miposq__field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+}
+
+.miposq__field--full {
+	grid-column: 1 / -1;
+}
+
+.miposq__field > span {
+	font-weight: 600;
+	font-size: 13px;
+}
+
+/* Los campos de archivo traen un ancho propio (~346 px) que no se encoge y
+   desborda su columna. */
+.miposq__field input[type="file"] {
+	max-width: 100%;
+}
+
+.miposq__field {
+	min-width: 0;
+}
+
+.miposq__field input[type="text"],
+.miposq__field input[type="number"],
+.miposq__field select,
+.miposq__field textarea {
+	width: 100%;
+	padding: 7px 10px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	font-size: 14px;
+	background: #fff;
+	color: #1d2327;
+}
+
+.miposq__field input:focus,
+.miposq__field select:focus,
+.miposq__field textarea:focus {
+	border-color: #2271b1;
+	outline: 2px solid rgba(34, 113, 177, 0.35);
+	outline-offset: 0;
+}
+
+#miposq-barcode {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: 0.04em;
+}
+
+.miposq__margin {
+	align-self: end;
+	background: #f0f7f4;
+	border: 1px solid #cbe3d9;
+	border-radius: 4px;
+	padding: 8px 10px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #1f8a70;
+}
+
+.miposq__margin.is-negative {
+	background: #fdf0f0;
+	border-color: #f0c4c4;
+	color: #b32d2e;
+}
+
+.miposq__image {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.miposq__image img {
+	width: 64px;
+	height: 64px;
+	object-fit: cover;
+	border-radius: 4px;
+	border: 1px solid #e5e7eb;
+}
+
+.miposq__alert {
+	padding: 10px 12px;
+	border-radius: 4px;
+	margin-bottom: 14px;
+	border-left: 4px solid #2271b1;
+	background: #f6f7f7;
+}
+
+.miposq__alert--error {
+	border-left-color: #b32d2e;
+	background: #fdf0f0;
+}
+
+.miposq__alert--success {
+	border-left-color: #1f8a70;
+	background: #f0f7f4;
+}
+
+.miposq__alert--warning {
+	border-left-color: #dba617;
+	background: #fdf8e8;
+}
+
+.miposq__foot {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 14px 20px;
+	border-top: 1px solid #e5e7eb;
+}
+
+/* Icono del botón en la barra superior */
+#wpadminbar #wp-admin-bar-mipos-quick-product .ab-icon:before,
+#wpadminbar #wp-admin-bar-mipos-compras-movil .ab-icon:before,
+#wpadminbar #wp-admin-bar-mipos-pos .ab-icon:before {
+	top: 2px;
+}
+
+/* El "+" del teléfono, que lleva a Compras Productos, no se ve en el
+   escritorio: ahí manda el "+ Producto" de al lado, que abre la ventana de alta
+   rápida. Los dos son nodos distintos y quien elige es la media query del final
+   del archivo, no un olfateo del navegador. */
+#wpadminbar li#wp-admin-bar-mipos-compras-movil {
+	display: none;
+}
+
+/* ==========================================================================
+   Teléfono. Va al final a propósito: estas reglas y las de arriba tienen la
+   misma especificidad, así que quien gana es la última del archivo.
+   ========================================================================== */
+
+@media (max-width: 600px) {
+
+	/* `1fr` pelado equivale a `minmax(auto, 1fr)`: la columna no puede bajar
+	   del contenido más ancho, y el campo de archivo (346 px, no se encoge)
+	   estiraba TODOS los campos por encima del ancho de la ventana. De ahí la
+	   barra horizontal y la sensación de que todo estaba corrido. En el
+	   escritorio no pasaba porque ahí ya se usa `minmax(0, 1fr)`. */
+	.miposq__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.miposq {
+		padding: 12px;
+	}
+
+	/* Bajo 16 px, iOS acerca la página sola al tocar el campo. */
+	.miposq__field input[type="text"],
+	.miposq__field input[type="number"],
+	.miposq__field select,
+	.miposq__field textarea {
+		font-size: 16px;
+		padding: 10px;
+		min-height: 44px;
+	}
+
+	.miposq__field textarea {
+		min-height: 72px;
+	}
+
+	.miposq__x {
+		min-width: 44px;
+		min-height: 44px;
+	}
+
+	/* Los dos botones a lo ancho: se aciertan sin mirar. */
+	.miposq__foot .button {
+		flex: 1;
+		min-height: 46px;
+		font-size: 15px;
+	}
+
+	.miposq__box {
+		max-height: 92vh;
+	}
+}
+
+/* ==========================================================================
+   Barra superior en el teléfono.
+
+   WordPress esconde TODOS los nodos de la barra bajo 782 px —
+   `#wp-toolbar > ul > li { display: none }` — y después devuelve a la vista
+   una lista de ids suyos escrita a mano (menú, nombre del sitio, comentarios,
+   "+ Nuevo", la cuenta). Un nodo de plugin no está en esa lista, así que en el
+   teléfono la caja simplemente no se veía: quedaban el logo y la lupa.
+
+   Se abre con la misma forma de selector que usa WordPress para su lista
+   (`#wpadminbar li#...`, 2-0-1), que le gana de sobra al 0-1-1 que esconde.
+   ========================================================================== */
+
+@media screen and (max-width: 782px) {
+
+	#wpadminbar li#wp-admin-bar-mipos-pos,
+	#wpadminbar li#wp-admin-bar-mipos-compras-movil {
+		display: block;
+	}
+
+	/* El alta rápida de producto se guarda para el escritorio: en el teléfono
+	   ese "+" lleva a Compras Productos, que es lo que de verdad se hace con el
+	   aparato en la mano estando frente al proveedor. */
+	#wpadminbar li#wp-admin-bar-mipos-quick-product {
+		display: none;
+	}
+
+	/* El icono a lo ancho de los 52 px del toque, como el "+ Nuevo" de
+	   WordPress. Sin esto los 40 px de dashicon que impone la barra en el
+	   teléfono se desbordan hacia abajo. Va después del `top: 2px` del
+	   escritorio a propósito: misma especificidad, gana la última. */
+	#wpadminbar #wp-admin-bar-mipos-pos .ab-icon:before,
+	#wpadminbar #wp-admin-bar-mipos-compras-movil .ab-icon:before {
+		display: block;
+		top: 0;
+		width: 52px;
+		height: 46px !important;
+		line-height: 1.26;
+		text-align: center;
+	}
+}

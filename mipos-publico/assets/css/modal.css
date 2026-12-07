@@ -1,0 +1,144 @@
+/* Ventana emergente de las pantallas del POS */
+
+.miposm {
+	position: fixed;
+	inset: 0;
+	z-index: 100050;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+}
+
+.miposm[hidden] {
+	display: none;
+}
+
+body.miposm-open {
+	overflow: hidden;
+}
+
+.miposm__backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.55);
+}
+
+.miposm__box {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: min(1240px, 100%);
+	height: min(860px, 92vh);
+	background: #f6f7f7;
+	border-radius: 8px;
+	overflow: hidden;
+	box-shadow: 0 26px 70px rgba(0, 0, 0, 0.35);
+}
+
+.miposm__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 16px;
+	background: #1d2327;
+	color: #fff;
+	flex: none;
+}
+
+.miposm__head h2 {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: #fff;
+}
+
+.miposm__actions {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.miposm__full {
+	color: #c3c4c7;
+	font-size: 12px;
+	text-decoration: none;
+}
+
+.miposm__full:hover,
+.miposm__full:focus {
+	color: #fff;
+	text-decoration: underline;
+}
+
+.miposm__x {
+	background: none;
+	border: 0;
+	color: #c3c4c7;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+	padding: 0 2px;
+}
+
+.miposm__x:hover {
+	color: #fff;
+}
+
+.miposm__body {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+}
+
+.miposm__body iframe {
+	width: 100%;
+	height: 100%;
+	border: 0;
+	display: block;
+	background: #f6f7f7;
+}
+
+.miposm__loading {
+	position: absolute;
+	inset: 0;
+	display: none;
+	background: #f6f7f7;
+}
+
+.miposm.is-loading .miposm__loading {
+	display: block;
+}
+
+.miposm__loading::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 3px;
+	width: 40%;
+	background: #2271b1;
+	animation: miposm-bar 1.1s ease-in-out infinite;
+}
+
+@keyframes miposm-bar {
+	0% { left: -40%; }
+	100% { left: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.miposm__loading::after { animation: none; width: 100%; opacity: 0.4; }
+}
+
+@media (max-width: 782px) {
+	.miposm {
+		padding: 0;
+	}
+
+	.miposm__box {
+		width: 100%;
+		height: 100%;
+		border-radius: 0;
+	}
+}

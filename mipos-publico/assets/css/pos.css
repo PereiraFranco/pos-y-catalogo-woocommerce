@@ -1,0 +1,3585 @@
+/* POS y Fiados — estilos de administración */
+
+.mipos-wrap {
+	--mipos-line: #dcdcde;
+	--mipos-ink: #1d2327;
+	--mipos-soft: #f6f7f7;
+	--mipos-accent: #2271b1;
+	--mipos-danger: #b32d2e;
+	--mipos-ok: #1c6e33;
+	/* Ni error ni listo: escrito y todavía sin guardar. */
+	--mipos-warn: #8a6100;
+	/* El gris de los textos de ayuda. Estaba escrito a mano en media docena de
+	   sitios y en 1.80.0 empecé a usarlo como variable **sin definirla**: cada
+	   `var(--mipos-muted)` tiraba su declaración entera a la basura en silencio,
+	   que es lo que hace el navegador con un valor que no existe. */
+	--mipos-muted: #646970;
+	max-width: 1400px;
+}
+
+.mipos-wrap--narrow {
+	max-width: 780px;
+}
+
+/* `hidden` tiene que ganar siempre.
+   La regla `[hidden] { display: none }` la pone el navegador, no nosotros, así
+   que CUALQUIER regla propia que fije `display` le gana —da igual lo específica
+   que sea—. Pasaba con `.mipos-customer { display: flex }` (el cliente elegido
+   no se podía sacar: el JS ponía `hidden` y la caja seguía ahí) y con la clase
+   `.button` de WordPress, que es `inline-block` (el botón Abonar salía incluso
+   sin cliente). Como `hidden` significa "esto no se muestra", va con
+   `!important` y se acaba el problema para todo el plugin. */
+.mipos-wrap [hidden],
+.miposq [hidden] {
+	display: none !important;
+}
+
+.mipos-topbar h1 {
+	margin-bottom: 4px;
+}
+
+/* El aviso va bajo el título, no al lado del botón "+ Gasto". */
+.mipos-topbar .mipos-hint {
+	clear: both;
+	margin-top: 0;
+}
+
+/* `.page-title-action` la escribió WordPress pensando en un `<a>`, que hereda el
+   tipo de letra de la página. Un `<button>` no: se la pone el navegador, así que
+   hay que devolvérsela.
+
+   **Y solo eso.** El tamaño se lo da `.page-title-action` a los cuatro por igual;
+   escribirlo acá —con un selector más específico— dejaba al botón con el del
+   contenedor: 13 px contra los 14 px de sus vecinos. Medido. */
+.mipos-topbar button.page-title-action {
+	font-family: inherit;
+	cursor: pointer;
+}
+
+@media screen and ( max-width: 782px ) {
+	.mipos-topbar .page-title-action {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+	}
+}
+
+.mipos-hint {
+	color: #646970;
+	font-size: 12px;
+}
+
+.mipos-label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 6px;
+}
+
+/* El carrito ocupa todo el ancho y el cobro va debajo, en tres columnas.
+   Antes el cobro era una barra lateral de 340 px y el carrito quedaba
+   estrecho: los nombres largos de producto no cabían. */
+.mipos-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 16px;
+	align-items: start;
+	margin-top: 16px;
+}
+
+.mipos-checkout__cols {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px;
+	align-items: start;
+}
+
+.mipos-checkout__col {
+	min-width: 0;
+}
+
+@media (max-width: 1100px) {
+	.mipos-checkout__cols {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 782px) {
+	.mipos-checkout__cols {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+}
+
+.mipos-panel {
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	padding: 16px;
+	margin-bottom: 16px;
+}
+
+.mipos-panel h2 {
+	margin-top: 0;
+	font-size: 15px;
+}
+
+/* Campo de escaneo: el corazón de la pantalla */
+.mipos-scan {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 14px;
+
+	/* Sin esto el campo se estiraría a lo alto de las dos filas de botones y
+	   quedaría un cajonón de 68 px. */
+	align-items: flex-start;
+}
+
+.mipos-scan input {
+	flex: 1;
+	font-size: 20px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: 0.04em;
+	padding: 10px 14px;
+	border: 2px solid var(--mipos-accent);
+	border-radius: 4px;
+}
+
+.mipos-scan input:focus {
+	outline: 2px solid var(--mipos-accent);
+	outline-offset: 2px;
+}
+
+/* Cuatro botones en dos filas de dos, en el orden en que se usan:
+   + Producto, + Cobro libre, Escáner, Agregar. En una sola línea no caben ni
+   en el escritorio, con el campo de escaneo al lado. */
+.mipos-scan__actions {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 8px;
+
+	/* Que la rejilla no estire los botones a lo alto del campo. */
+	align-content: start;
+}
+
+/* Donde el navegador no trae la cámara son tres y "Agregar" se quedaría solo
+   en media fila: que ocupe la de abajo entera. Lo devuelve a su sitio el JS
+   poniendo `is-camara` cuando el cuarto botón sí aparece. */
+.mipos-scan__actions .button-primary {
+	grid-column: span 2;
+}
+
+.mipos-scan__actions.is-camara .button-primary {
+	grid-column: auto;
+}
+
+.mipos-scan .button {
+	padding: 0 18px;
+}
+
+/* Resultados de búsqueda */
+.mipos-results {
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	margin-bottom: 14px;
+	max-height: 260px;
+	overflow-y: auto;
+	background: #fff;
+}
+
+.mipos-results--inline {
+	margin-top: 6px;
+}
+
+.mipos-result {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 2px 12px;
+	width: 100%;
+	text-align: left;
+	background: none;
+	border: 0;
+	border-bottom: 1px solid var(--mipos-line);
+	padding: 8px 12px;
+	cursor: pointer;
+}
+
+.mipos-result:last-child {
+	border-bottom: 0;
+}
+
+.mipos-result:hover,
+.mipos-result:focus {
+	background: var(--mipos-soft);
+}
+
+.mipos-result__name {
+	font-weight: 600;
+}
+
+.mipos-result__meta {
+	grid-column: 1;
+	color: #646970;
+	font-size: 12px;
+}
+
+.mipos-result__price {
+	grid-row: 1 / span 2;
+	grid-column: 2;
+	align-self: center;
+	font-weight: 600;
+}
+
+/* Con miniatura la fila pasa a tres columnas. Solo los productos: los
+   resultados de clientes usan la misma clase base y no llevan imagen. */
+.mipos-result--producto {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		"img nombre precio"
+		"img meta   precio";
+	align-items: center;
+}
+
+.mipos-result--producto .mipos-thumb {
+	grid-area: img;
+}
+
+.mipos-result--producto .mipos-result__name {
+	grid-area: nombre;
+}
+
+.mipos-result--producto .mipos-result__meta {
+	grid-area: meta;
+}
+
+.mipos-result--producto .mipos-result__price {
+	grid-area: precio;
+}
+
+/* Carrito */
+.mipos-cart {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.mipos-cart th {
+	text-align: left;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #646970;
+	border-bottom: 1px solid var(--mipos-line);
+	padding: 6px 8px;
+}
+
+.mipos-cart td {
+	border-bottom: 1px solid var(--mipos-line);
+	padding: 8px;
+	vertical-align: middle;
+}
+
+.mipos-cart .col-qty,
+.mipos-cart .col-price {
+	width: 110px;
+}
+
+.mipos-cart .col-total {
+	width: 120px;
+	text-align: right;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.mipos-cart .col-actions {
+	width: 40px;
+	text-align: right;
+}
+
+.mipos-cart input {
+	width: 100%;
+}
+
+.mipos-remove {
+	background: none;
+	border: 0;
+	color: var(--mipos-danger);
+	font-size: 20px;
+	line-height: 1;
+	cursor: pointer;
+	padding: 0 4px;
+}
+
+.mipos-stock-warn {
+	color: var(--mipos-danger);
+	font-size: 11px;
+	border: 1px solid currentColor;
+	border-radius: 10px;
+	padding: 0 6px;
+	margin-left: 4px;
+	white-space: nowrap;
+}
+
+.mipos-empty {
+	color: #646970;
+	padding: 18px 8px;
+	margin: 0;
+}
+
+/* Botones - / + de cantidad: en el escritorio se escribe el número. */
+.mipos-step {
+	display: none;
+}
+
+/* Barra fija con el total (solo en pantallas chicas, la enciende el JS). */
+.mipos-bar {
+	display: none;
+}
+
+.mipos-only-phone {
+	display: none;
+}
+
+/* Navegación del teléfono: la enciende la media query de más abajo. */
+.mipos-nav {
+	display: none;
+}
+
+/* Celda "Debe" del listado de clientes: el monto y sus dos botones.
+
+   Acá había un `.mipos-abonar { margin-left: 8px }` que **nunca se aplicó**:
+   `.wp-core-ui .button` (0,2,0) declara `margin: 0` y le gana a la clase pelada
+   (0,1,0). El monto y "Abonar" quedaban pegados, y "Estado de cuenta" caía al
+   renglón de abajo sin ningún aire.
+
+   Con flex el espacio no depende de márgenes de nadie: el `gap` lo pone el
+   contenedor y sirve igual cuando los botones se van a otro renglón, que es lo
+   que pasa en cuanto el nombre del cliente estira la primera columna. */
+.mipos-debe {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+}
+
+/* Miniatura del producto en el carrito. Cuando no hay imagen queda el hueco
+   igual, para que todos los nombres arranquen a la misma altura. */
+.mipos-cart .col-name {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.mipos-thumb {
+	flex: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 4px;
+	border: 1px solid var(--mipos-line);
+	object-fit: cover;
+	background: #fff;
+	display: block;
+}
+
+.mipos-thumb--vacia {
+	background: var(--mipos-soft);
+}
+
+/* ---------- Compra de mercadería (Gastos) ---------- */
+
+.mipos-compra {
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	padding: 12px;
+	background: var(--mipos-soft);
+}
+
+/* El buscador de la compra: en el teléfono los botones no caben al lado del
+   campo — lo dejaban en 128 px, donde no se lee ni medio nombre — así que se
+   envuelven y el campo se queda con la línea entera. */
+.mipos-compra__buscar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 8px 0;
+}
+
+.mipos-compra__buscar input {
+	flex: 1 1 240px;
+	min-width: 0;
+}
+
+.mipos-compra__buscar .button {
+	flex: 0 0 auto;
+}
+
+/* El aviso del borrador: el botón va en su propio párrafo, no colgando del
+   final del texto, donde quedaba metido entre dos renglones. */
+.mipos-borrador p + p {
+	margin-top: 4px;
+}
+
+.mipos-compra__tabla {
+	width: 100%;
+	border-collapse: collapse;
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+}
+
+.mipos-compra__tabla th,
+.mipos-compra__tabla td {
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--mipos-line);
+	text-align: left;
+}
+
+.mipos-compra__tabla th {
+	font-size: 12px;
+	color: #646970;
+}
+
+.mipos-compra__tabla tr:last-child td {
+	border-bottom: 0;
+}
+
+.mipos-compra__tabla td:first-child {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.mipos-compra__qty,
+.mipos-compra__costo {
+	width: 90px;
+	text-align: right;
+}
+
+/* El descuento general del proveedor, encima de la tabla. */
+.mipos-compra__dto {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin: 10px 0;
+}
+
+.mipos-compra__dto label {
+	font-weight: 600;
+	margin: 0;
+}
+
+.mipos-compra__dto-campo {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.mipos-compra__dto-campo input {
+	width: 80px;
+	text-align: right;
+}
+
+.mipos-compra__dto .mipos-hint {
+	flex: 1 1 100%;
+	margin: 0;
+}
+
+.mipos-compra__dto-linea {
+	width: 70px;
+	text-align: right;
+}
+
+/* La línea que lleva su propio descuento: si no se marca, no hay forma de
+   saber cuál se va a quedar quieta al mover el general. */
+.mipos-compra__dto-linea.is-propio {
+	border-color: var(--mipos-warn);
+	background: #fffaf0;
+}
+
+/* "ultima compra: $57.150" bajo el costo de lista. */
+.mipos-compra__pagado:empty {
+	display: none;
+}
+
+/* "= $57.150 c/u" bajo el descuento de la fila. */
+.mipos-compra__pagado,
+.mipos-compra__neto {
+	display: block;
+	font-size: 11px;
+	color: #646970;
+	white-space: nowrap;
+}
+
+.mipos-compra__suma {
+	margin: 8px 0 0;
+	font-weight: 600;
+}
+
+/* Marca las filas que vienen de otro sistema. */
+.mipos-tag {
+	display: inline-block;
+	background: #e7e9ec;
+	color: #50575e;
+	border-radius: 9px;
+	padding: 1px 8px;
+	margin-left: 6px;
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+/* Panel de cobro */
+.mipos-field {
+	margin-bottom: 14px;
+}
+
+.mipos-field label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.mipos-field input[type="text"],
+.mipos-field input[type="number"],
+.mipos-field input[type="email"],
+.mipos-field select {
+	width: 100%;
+}
+
+/* Los días que se pueden elegir al anotar algo —la venta, el préstamo, el
+   abono, el ajuste— ocupan el ancho de su columna, ventana o panel, alineados
+   con el resto de los campos. No entran en la lista de más arriba porque
+   `input[type="date"]` también existe en los filtros de Reportes y Gastos,
+   donde el ancho fijo sí conviene. */
+#mipos-fecha,
+#mipos-loan-fecha,
+#mipos-pay-fecha,
+#mipos-fecha-abono,
+#mipos-fecha-ajuste {
+	width: 100%;
+}
+
+.mipos-check {
+	font-weight: 400 !important;
+}
+
+/* Dos campos cortos en la misma línea (precio y cantidad del cobro libre).
+   Con `minmax(0, 1fr)` y no `1fr` a secas: `1fr` pelado equivale a
+   `minmax(auto, 1fr)` y la columna no bajaría del contenido más ancho, que es
+   lo que estiraba los campos del alta rápida. */
+.mipos-field-row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+/* El armador del resumen del cliente: de qué fechas y qué secciones salen.
+
+   `auto-fill` y NO `auto-fit`: dos de los cuatro campos se esconden cuando el
+   rango no es "entre dos fechas", y `auto-fit` colapsa las columnas que quedan
+   vacías y reparte su ancho entre las que quedan. Medido: el desplegable de
+   fechas pasaba a una columna de 677 px —con el propio `select` capado en 400
+   por WordPress— y el panel quedaba con dos huecos enormes. Con `auto-fill` las
+   columnas se quedan donde están y esconder un campo no mueve a los demás.
+
+   El tope de ancho es para que en un monitor no salgan siete columnas de
+   campos; en el teléfono la caja mide menos y queda una sola, a todo lo ancho. */
+.mipos-resumen__opciones {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 0 12px;
+	max-width: 780px;
+}
+
+/* Las dos fechas van con el ancho de su columna, como el resto de los campos
+   de anotar. No entran en la lista de ids de más arriba porque son de un
+   formulario que no anota nada. */
+.mipos-resumen input[type="date"] {
+	width: 100%;
+}
+
+.mipos-resumen__secciones {
+	border: 1px solid var(--mipos-line);
+	border-radius: 6px;
+	padding: 10px 12px;
+	margin: 0 0 14px;
+}
+
+.mipos-resumen__secciones legend {
+	font-weight: 600;
+	padding: 0 4px;
+}
+
+/* Una debajo de otra y no en columnas: son siete y con el dedo hay que poder
+   marcarlas sin apuntar. */
+.mipos-resumen__secciones .mipos-check {
+	display: block;
+	margin-bottom: 6px;
+}
+
+/* Casilla y radio marcados.
+
+   WordPress dibuja el visto con `content: url(<svg fill='#ffffff'>)`, o sea
+   BLANCO, y lo hace visible pintando la casilla por detrás:
+
+       input[type="checkbox"]:checked { background: var(--wp-admin-theme-color) }
+
+   Esa variable no la define ningún CSS de wp-admin (ni forms, ni common, ni
+   los esquemas de color): viene de `wp-components`, que es del editor de
+   bloques. La ventana emergente imprime solo dashicons, common, forms, buttons
+   y list-tables (MIPOS_Modal::core_styles), así que la variable queda sin
+   valor, el `background` se vuelve inválido al calcularse y cae a
+   transparente. Resultado: visto blanco sobre casilla blanca. Sí se marcaba,
+   pero no se veía. Al radio le pasaba lo mismo con su punto central.
+
+   El respaldo del `var()` lo cierra sin agregar hojas de estilo: donde
+   WordPress sí define la variable manda su color y el control se ve igual que
+   en el resto del panel; donde no, entra el azul del panel. */
+.mipos-wrap input[type="checkbox"]:checked,
+.mipos-wrap input[type="radio"]:checked,
+.mipos-frame input[type="checkbox"]:checked,
+.mipos-frame input[type="radio"]:checked {
+	background-color: var( --wp-admin-theme-color, #2271b1 );
+	border-color: var( --wp-admin-theme-color, #2271b1 );
+}
+
+.mipos-customer {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 8px;
+	background: var(--mipos-soft);
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	padding: 8px 10px;
+}
+
+.mipos-customer span {
+	display: block;
+}
+
+/* Acciones del cliente elegido: abonar su fiado y quitarlo de la venta. */
+.mipos-customer__acciones {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+	flex: none;
+}
+
+.mipos-methods {
+	display: grid;
+	gap: 8px;
+}
+
+/* Ojo con el selector: `.mipos-method` a secas (0,1,0) perdía contra
+   `.mipos-field label` (0,1,1), que está más arriba en este mismo archivo y
+   pone `display: block`. O sea que el `display: flex` de acá NUNCA se aplicó:
+   el radio y el texto quedaban en flujo de línea normal, y cuando el texto
+   pasaba a dos renglones —"Fiado (cuenta del cliente)" en el teléfono— el
+   radio se quedaba arriba, pegado al primer renglón. Tampoco se aplicaban el
+   `gap` ni el `margin: 0` (los 4 px de separación entre botones venían del
+   `margin-bottom` de `.mipos-field label`, no de la grilla; de ahí que la
+   grilla suba ahora de 4 a 8 px, para que el espacio quede igual que antes).
+
+   Con `.mipos-field label.mipos-method` (0,2,1) gana la regla correcta. Se
+   apunta a `.mipos-field` y no a `.mipos-methods` porque en Importar los
+   radios cuelgan del campo sin la grilla intermedia. */
+.mipos-field label.mipos-method {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	padding: 7px 10px;
+	cursor: pointer;
+	font-weight: 400 !important;
+	margin: 0;
+}
+
+/* El radio no se encoge cuando el texto es largo (en flex, todo se encoge por
+   omisión y saldría ovalado), y sin los márgenes de WordPress, que están
+   pensados para alinear con la línea de texto y aquí descentran el control. */
+.mipos-field label.mipos-method input[type="radio"] {
+	flex: none;
+	margin: 0;
+}
+
+.mipos-method:has(input:checked) {
+	border-color: var(--mipos-accent);
+	background: #f0f6fc;
+}
+
+/* El reparto del pago. Va pegado a los radios, sin borde propio: es el detalle
+   de la opción marcada, no otra sección. */
+.mipos-mixto {
+	margin-top: 8px;
+	padding: 10px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	background: #f6f7f7;
+}
+
+/* `auto` para el select y `1fr` para el monto y no al revés: con el monto fijo,
+   un "Transferencia" largo empujaba la fila fuera de la columna. Y `minmax(0,
+   1fr)` porque un input dentro de una rejilla no se encoge por debajo de su
+   ancho por omisión, que son 20 caracteres. */
+.mipos-mixto__fila {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 6px;
+	align-items: center;
+	margin-bottom: 6px;
+}
+
+.mipos-mixto__fila select,
+.mipos-mixto__fila input {
+	margin: 0;
+	max-width: 100%;
+}
+
+.mipos-mixto__quitar {
+	border: 0;
+	background: none;
+	cursor: pointer;
+	font-size: 18px;
+	line-height: 1;
+	padding: 0 4px;
+	color: var(--mipos-muted);
+}
+
+.mipos-mixto__quitar:hover {
+	color: #b32d2e;
+}
+
+.mipos-mixto__pie {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.mipos-mixto__falta {
+	font-weight: 600;
+}
+
+/* Lo que falta por repartir se lee en rojo hasta que cuadra: mientras diga algo
+   distinto de "cuadra", Cobrar está deshabilitado. */
+.mipos-mixto__falta--mal {
+	color: #b32d2e;
+}
+
+.mipos-mixto__falta--ok {
+	color: #096b2f;
+}
+
+.mipos-totals {
+	border-top: 1px solid var(--mipos-line);
+	border-bottom: 1px solid var(--mipos-line);
+	padding: 10px 0;
+	margin-bottom: 14px;
+}
+
+.mipos-total-row {
+	display: flex;
+	justify-content: space-between;
+	padding: 3px 0;
+}
+
+.mipos-total-row--big {
+	font-size: 22px;
+	font-weight: 700;
+}
+
+.mipos-checkout {
+	width: 100%;
+	text-align: center;
+	height: auto !important;
+	padding: 12px 0 !important;
+	font-size: 17px !important;
+}
+
+/* Guardar cotización: debajo de Cobrar, con el mismo aire que Vaciar carrito.
+   Ancho completo para que no quede colgando de un lado. */
+#mipos-cotizar {
+	display: block;
+	width: 100%;
+	margin-top: 10px;
+	text-align: center;
+}
+
+.mipos-clear {
+	display: block;
+	margin: 10px auto 0;
+	color: var(--mipos-danger);
+}
+
+/* La devolución, dentro de la fila desplegada de Ventas. */
+.mipos-dev__titulo {
+	margin: 0 0 10px;
+	font-size: 14px;
+}
+
+/* Lo ya devuelto de esa venta: fechas, montos y a dónde fue la plata. */
+.mipos-dev__hechas {
+	margin: 0 0 12px;
+	list-style: none;
+}
+
+.mipos-dev__hechas li {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	padding: 4px 0;
+	border-bottom: 1px solid var(--mipos-line);
+}
+
+.mipos-dev__hechas li:last-child {
+	border-bottom: 0;
+}
+
+.mipos-dev__lineas {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 12px;
+}
+
+.mipos-dev__lineas th,
+.mipos-dev__lineas td {
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--mipos-line);
+	text-align: left;
+}
+
+.mipos-dev__lineas th {
+	font-size: 12px;
+	color: #646970;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.mipos-dev__lineas input {
+	width: 90px;
+}
+
+/* El total de la devolución: es el número por el que se mira el formulario, y
+   tiene que verse desde lejos como el del carrito. */
+.mipos-dev__total {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	max-width: 360px;
+	margin: 0 0 6px;
+	padding: 8px 10px;
+	border-radius: 4px;
+	background: var(--mipos-soft);
+}
+
+.mipos-dev__total strong {
+	font-size: 20px;
+}
+
+/* Lo devuelto de una venta, debajo de su total en el listado. */
+.mipos-devuelto {
+	display: block;
+	color: var(--mipos-danger);
+}
+
+/* Aviso de que el conteo viene heredado del cierre anterior, y las casillas
+   que vienen con ese número puesto. Se dibujan distinto a propósito: un arqueo
+   que aparece lleno se puede guardar sin contar, y contar es justamente para
+   lo que existe. */
+.mipos-arqueo__heredado {
+	margin: 0 0 12px;
+	padding: 8px 10px;
+	border-left: 3px solid var(--mipos-accent);
+	background: var(--mipos-soft);
+	font-size: 13px;
+}
+
+.mipos-arqueo__fila.is-heredada input {
+	border-style: dashed;
+	color: #646970;
+}
+
+/* Las acciones de cada fila de Ventas: ver la boleta, imprimirla, corregir y
+   devolver. Son cuatro y se tocan con el dedo, así que van como botones y no
+   como enlaces sueltos: se parten solas cuando la columna es angosta o la fila
+   se apila en el teléfono. */
+.mipos-acciones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+/* Que ninguno quede más alto que otro por tener el texto más largo. */
+.mipos-acciones .button {
+	white-space: nowrap;
+}
+
+/* Dejar en espera y Vaciar carrito, en la misma línea debajo de la cotización:
+   las dos sacan el carrito de en medio, una guardándolo y la otra tirándolo. */
+.mipos-venta__fila {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 10px;
+}
+
+/* El botón manda en la fila y el enlace ocupa lo suyo. `.mipos-clear` trae un
+   `margin: auto` para centrarse cuando va solo; acá lo pone la fila. */
+.mipos-venta__fila #mipos-espera {
+	flex: 1;
+	text-align: center;
+}
+
+.mipos-venta__fila .mipos-clear {
+	flex: none;
+	margin: 0;
+}
+
+/* Avisos */
+.mipos-alert {
+	padding: 10px 14px;
+	border-left: 4px solid var(--mipos-accent);
+	background: #fff;
+	border-radius: 2px;
+	margin: 10px 0;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.mipos-alert--error {
+	border-left-color: var(--mipos-danger);
+}
+
+.mipos-alert--success {
+	border-left-color: var(--mipos-ok);
+}
+
+.mipos-alert--warning {
+	border-left-color: #dba617;
+}
+
+.mipos-last-sale {
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	border-left: 4px solid var(--mipos-ok);
+	border-radius: 4px;
+	padding: 12px 16px;
+}
+
+.mipos-last-sale h2 {
+	margin: 0 0 6px;
+	font-size: 15px;
+}
+
+/* Modal de cliente nuevo */
+.mipos-modal {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.5);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 100000;
+}
+
+.mipos-modal[hidden] {
+	display: none;
+}
+
+.mipos-modal__box {
+	background: #fff;
+	border-radius: 6px;
+	padding: 22px;
+	width: min(420px, 92vw);
+
+	/* Que se desplace por dentro cuando no cabe. La ventana de "Prestar plata"
+	   llegó a 715 px de alto al sumarle el día del préstamo: en un portátil de
+	   768 px el botón de guardar quedaba fuera de la pantalla, y como la capa
+	   centra su contenido, lo que sobra se pierde por arriba Y por abajo. En el
+	   teléfono esto ya estaba; faltaba en el computador. */
+	max-height: 92vh;
+	overflow-y: auto;
+}
+
+.mipos-modal__box h2 {
+	margin-top: 0;
+}
+
+.mipos-modal__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+/* Arqueo de caja: contar los billetes del cajón. */
+/* Cada recuadro tiene que caber ENTERO: etiqueta, casilla y subtotal. Con 190
+   px el subtotal de un fajo grande —"$300.000"— se salía del borde y pisaba el
+   recuadro de al lado. El mínimo sale de sumar lo que mide cada parte. */
+.mipos-arqueo__grilla {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+	gap: 8px;
+	margin-bottom: 14px;
+}
+
+/* La etiqueta y el subtotal piden lo que miden (`auto`) y la casilla es la que
+   cede: al revés —con el subtotal en `1fr`— la cifra no cabía y se salía fuera
+   del borde, porque un `1fr` sí se encoge por debajo de su contenido. */
+.mipos-arqueo__fila {
+	display: grid;
+	grid-template-columns: auto minmax(48px, 1fr) auto;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 8px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 6px;
+}
+
+.mipos-arqueo__valor {
+	font-weight: 600;
+	text-align: right;
+	/* Ni la etiqueta ni el subtotal se parten a la mitad de un número. */
+	white-space: nowrap;
+}
+
+.mipos-arqueo__fila input {
+	width: 100%;
+	text-align: right;
+}
+
+.mipos-arqueo__sub {
+	color: #646970;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.mipos-arqueo__resumen {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px 24px;
+	margin-bottom: 12px;
+}
+
+.mipos-arqueo__resumen p {
+	margin: 0;
+}
+
+.mipos-arqueo__resumen strong {
+	font-size: 17px;
+	margin-left: 6px;
+}
+
+.mipos-arqueo__dif {
+	font-weight: 700;
+}
+
+.mipos-arqueo__dif.is-ok {
+	color: var(--mipos-ok);
+}
+
+.mipos-arqueo__dif.is-falta {
+	color: var(--mipos-danger);
+}
+
+.mipos-arqueo__dif.is-sobra {
+	color: var(--mipos-warn);
+}
+
+.mipos-arqueo__acciones {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+/* La garantía de una venta, debajo de los productos. */
+.mipos-garantia {
+	display: block;
+	margin-top: 2px;
+}
+
+.mipos-garantia.is-viva {
+	color: var(--mipos-ok);
+	font-weight: 600;
+}
+
+/* El control de "poner garantía a los marcados", en la barra del Catálogo. */
+.mipos-cat-lote {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.mipos-cat-lote input {
+	width: 80px;
+}
+
+/* Subir precios a los marcados. Va en su propia fila y no en la barra de
+   acciones: son cinco controles y en la barra dejarían los botones de imprimir
+   perdidos entre ellos. */
+.mipos-cat-lote-precios {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 10px;
+	margin: 0 0 12px;
+	padding: 10px 12px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	background: #fff;
+}
+
+.mipos-cat-lote-precios > strong {
+	align-self: center;
+}
+
+.mipos-cat-lote-precios label {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: 12px;
+	color: var(--mipos-muted);
+}
+
+.mipos-cat-lote-precios input {
+	width: 90px;
+}
+
+/* El resumen de lo que hizo el lote y la línea que explica que no se guardó
+   nada: las dos se llevan el ancho entero para no empujar los controles. */
+.mipos-cat-precio-resumen {
+	font-weight: 600;
+	color: var(--mipos-ok);
+}
+
+.mipos-cat-lote-precios .mipos-hint {
+	flex-basis: 100%;
+}
+
+/* El precio que tenía antes de que el lote lo tocara, debajo del campo. */
+.mipos-cat-antes {
+	display: block;
+	margin-top: 2px;
+}
+
+/* La cotización que el carrito trae enganchada, en el panel del cobro. */
+.mipos-cotiza-row {
+	color: var(--mipos-warn);
+}
+
+.mipos-cotiza-soltar {
+	color: var(--mipos-danger);
+	cursor: pointer;
+}
+
+/* Juntar dos nombres del mismo proveedor, en Gastos. */
+.mipos-renombrar {
+	margin-top: 10px;
+}
+
+.mipos-renombrar__form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.mipos-renombrar__form .mipos-hint {
+	flex-basis: 100%;
+}
+
+/* El respaldo que lleva mucho sin correr, en Importar. */
+.mipos-atraso {
+	color: var(--mipos-warn);
+	font-weight: 600;
+}
+
+/* El margen de cada producto. Los mismos dos colores que la columna de la
+   lista de productos de WooCommerce, que los lleva a mano porque esa pantalla
+   no carga este archivo. */
+.mipos-margin-low {
+	color: var(--mipos-danger);
+	font-weight: 600;
+}
+
+.mipos-margin-ok {
+	color: var(--mipos-ok);
+	font-weight: 600;
+}
+
+/* La línea de atajos, debajo del botón de cobrar. En el teléfono no se ve:
+   lleva `mipos-only-desk`, que ya la esconde bajo 782 px. */
+.mipos-atajos {
+	margin-top: 8px;
+	text-align: center;
+}
+
+/* Merma: la lista de productos encontrados y el que quedó elegido. */
+.mipos-merma__lista {
+	margin: 14px 0 0;
+}
+
+.mipos-merma__lista li {
+	margin: 0;
+	border-top: 1px solid var(--mipos-line);
+}
+
+.mipos-merma__lista a {
+	display: block;
+	padding: 8px 4px;
+	text-decoration: none;
+}
+
+.mipos-merma__nombre {
+	display: block;
+	font-weight: 600;
+}
+
+.mipos-merma__elegido {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 10px;
+	margin-bottom: 14px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--mipos-line);
+}
+
+/* Qué reponer: el pie con el resto y el botón de ir a comprar. */
+.mipos-reponer__pie {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 0;
+}
+
+/* Antigüedad de la deuda: cuatro tarjetas que llevan al filtro. */
+.mipos-tramos {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 10px;
+}
+
+.mipos-tramo {
+	display: block;
+	padding: 10px 12px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 8px;
+	text-decoration: none;
+	color: inherit;
+}
+
+.mipos-tramo:hover {
+	border-color: var(--mipos-accent);
+}
+
+.mipos-tramo strong {
+	display: block;
+	font-size: 20px;
+	line-height: 1.2;
+	margin: 2px 0;
+}
+
+.mipos-tramo__label,
+.mipos-tramo__foot {
+	font-size: 12px;
+	color: #646970;
+}
+
+.mipos-tramo.is-viejo strong {
+	color: var(--mipos-danger);
+}
+
+/* Clientes */
+.mipos-summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 16px 0;
+}
+
+.mipos-summary__item {
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	padding: 10px 16px;
+	min-width: 180px;
+}
+
+.mipos-summary__label {
+	display: block;
+	font-size: 12px;
+	color: #646970;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.mipos-summary__item strong {
+	font-size: 20px;
+}
+
+.mipos-summary__foot {
+	display: block;
+	font-size: 12px;
+	color: #646970;
+}
+
+/* Compras Productos: el panel ocupa todo el ancho porque la tabla de productos
+   lo aprovecha, pero los campos sueltos no. Un campo de texto de 1.300 px para
+   escribir "distribuidora del barrio" se lee peor que uno corto. La tabla y el
+   buscador quedan fuera del tope, que es lo que de verdad gana con el espacio. */
+.mipos-compra-form > .mipos-field:not( .mipos-compra ),
+.mipos-compra-form > .mipos-field-row {
+	max-width: 780px;
+}
+
+/* ---- Lector de códigos con la cámara ----
+
+   OJO CON EL NOMBRE: `.mipos-scan` **ya existe** — es el formulario de
+   escaneo de la pantalla Vender, definido más arriba en este mismo archivo.
+   Llamar así a esta capa la convertía en una ventana a pantalla completa
+   encima del POS, con el campo del código gigante y todo lo demás en negro.
+   De ahí `mipos-camara`.
+
+   Se dibuja encima de todo. El vídeo va a pantalla casi completa porque
+   apuntar a un código de barras con una ventanita es un suplicio. */
+.mipos-camara {
+	position: fixed;
+	inset: 0;
+	z-index: 100100;
+	background: rgba( 0, 0, 0, 0.85 );
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+}
+
+/* `hidden` tiene que ganarle al `display: flex` de arriba, y acá la regla
+   general del plugin NO llega: `.mipos-wrap [hidden]` (trampa 9 de CSS)
+   alcanza lo que está dentro de la pantalla, y esta capa se cuelga del
+   `<body>`, fuera. Sin esto "Cerrar" apagaba la cámara pero la capa negra se
+   quedaba tapando todo, y había que recargar la página. Trampa 88. */
+.mipos-camara[hidden] {
+	display: none !important;
+}
+
+.mipos-camara__caja {
+	position: relative;
+	width: 100%;
+	max-width: 520px;
+	background: #000;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.mipos-camara__video {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 70vh;
+	object-fit: cover;
+}
+
+/* La mira: ayuda a saber dónde poner el código. No recorta nada, el lector
+   mira el fotograma entero. */
+.mipos-camara__mira {
+	position: absolute;
+	top: 50%;
+	left: 10%;
+	width: 80%;
+	height: 2px;
+	background: rgba( 255, 60, 60, 0.9 );
+	transform: translateY( -50% );
+	pointer-events: none;
+}
+
+.mipos-camara__aviso {
+	margin: 0;
+	padding: 10px 12px;
+	background: #111;
+	color: #fff;
+	font-size: 14px;
+	line-height: 1.35;
+	min-height: 40px;
+}
+
+.mipos-camara__cerrar {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+}
+
+/* ---- Catálogo ----
+
+   Cada campo se guarda solo al salir de él, así que la fila necesita decir en
+   qué quedo la cosa sin robar espacio: una marca chica al final. */
+.mipos-catalogo input[type="number"],
+.mipos-catalogo input[type="text"] {
+	width: 100%;
+	max-width: 220px;
+}
+
+/* Escrito y todavía sin guardar. Se ve mientras se teclea: el botón de
+   arriba dice cuántos son, y esto dónde están. */
+.mipos-catalogo .mipos-cat-campo.is-pendiente {
+	border-color: var(--mipos-warn);
+	background: #fffaf0;
+}
+
+/* Va DESPUÉS de `is-pendiente` a propósito: un campo que falló al guardarse
+   sigue pendiente, o sea que lleva las dos clases, y como tienen la misma
+   especificidad manda la última. Lo que hay que ver es el error. */
+.mipos-catalogo .mipos-cat-campo.is-error {
+	border-color: var(--mipos-danger);
+	background: #fff;
+}
+
+.mipos-cat-estado {
+	width: 34px;
+	text-align: center;
+}
+
+.mipos-cat-marca {
+	display: inline-block;
+	min-width: 18px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.mipos-cat-marca.is-ok { color: var(--mipos-ok); }
+.mipos-cat-marca.is-error { color: var(--mipos-danger); }
+.mipos-cat-marca.is-guardando { color: #646970; font-weight: 400; font-size: 12px; }
+.mipos-cat-marca.is-pendiente { color: var(--mipos-warn); font-size: 18px; line-height: 0.8; }
+
+/* Cómo fue el guardado de todo. */
+.mipos-cat-resumen {
+	color: var(--mipos-ok);
+	font-weight: 600;
+}
+
+.mipos-cat-resumen.is-error {
+	color: var(--mipos-danger);
+}
+
+/* La barra del pie de la tabla, pegada al paginador. */
+.mipos-cat-acciones--pie {
+	margin-top: 12px;
+}
+
+/* El motivo entero del rechazo. Un `title` no sirve en el teléfono, que es
+   justo donde más se usa esto. */
+.mipos-cat-aviso {
+	margin-top: 4px;
+	color: var(--mipos-danger);
+	font-size: 12px;
+	line-height: 1.35;
+}
+
+.mipos-cat-fin {
+	margin: 14px 0;
+	padding: 10px 12px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	background: #fff;
+	font-weight: 600;
+}
+
+/* En el modo lector el código es lo único que se toca: se le da tamaño para
+   que se vea de un vistazo si entró bien, sin acercarse a la pantalla. */
+.mipos-catalogo--codigos .mipos-cat-codigo {
+	font-size: 16px;
+	min-height: 40px;
+	max-width: 320px;
+}
+
+/* Elegir productos para imprimir sus códigos de barras. */
+.mipos-cat-acciones {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	flex-wrap: wrap;
+	margin-bottom: 10px;
+}
+
+.mipos-cat-todos {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	white-space: nowrap;
+}
+
+/* La casilla y el nombre, uno al lado del otro. En el teléfono esta celda es
+   el título de la tarjeta, así que la casilla queda a la altura del nombre en
+   vez de en una línea suelta. */
+.mipos-cat-fila {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+}
+
+.mipos-cat-fila input[type="checkbox"] {
+	flex: none;
+	margin: 2px 0 0;
+}
+
+/* Un producto sin código no tiene nada que imprimir: la casilla se ve, pero
+   apagada, para que se entienda por qué no se puede marcar. */
+.mipos-cat-fila input[type="checkbox"]:disabled {
+	opacity: 0.35;
+}
+
+/* Los productos de una compra: una segunda fila que ocupa la tabla entera,
+   igual que el formulario de corrección de Ventas. Pegada a la de arriba. */
+.mipos-detalle-fila > td {
+	border-top: 0;
+	padding-top: 0;
+	padding-bottom: 12px;
+}
+
+.mipos-compra-detalle {
+	margin-top: 0;
+}
+
+.mipos-compra-detalle summary {
+	cursor: pointer;
+	color: var(--mipos-accent);
+	font-size: 12px;
+	/* Un `summary` de 18 px se falla con el dedo. */
+	padding: 6px 0;
+}
+
+.mipos-compra-detalle__lista {
+	margin: 4px 0 0;
+	padding: 8px 10px;
+	background: var(--mipos-soft);
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	list-style: none;
+	font-size: 12px;
+}
+
+.mipos-compra-detalle__lista li {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 3px 0;
+}
+
+.mipos-compra-detalle__lista li + li {
+	border-top: 1px solid var(--mipos-line);
+}
+
+.mipos-compra-detalle__nombre {
+	/* Sin esto un nombre largo no se parte y empuja los números fuera. */
+	min-width: 0;
+}
+
+.mipos-compra-detalle__num {
+	white-space: nowrap;
+	color: #50575e;
+}
+
+/* Los montos de siempre del préstamo, bajo el campo. */
+.mipos-loan__rapidos {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin-top: 6px;
+}
+
+/* ---- Pantalla de Ventas ----
+
+   Cada venta ocupa dos filas: la de datos y una segunda con el formulario de
+   corrección dentro de un `<details>`. Sin la segunda fila habría que sacar el
+   formulario a otra pantalla, y corregir una venta son cuatro campos. */
+.mipos-sale-edit > td {
+	border-top: 0;
+	padding-top: 0;
+	padding-bottom: 12px;
+}
+
+.mipos-sale-edit summary {
+	cursor: pointer;
+	color: var(--mipos-accent);
+	font-size: 13px;
+	/* Un `summary` de 18 px se falla con el dedo. */
+	padding: 6px 0;
+}
+
+.mipos-sale-form {
+	background: var(--mipos-soft);
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	padding: 12px;
+	margin-top: 8px;
+	max-width: 720px;
+}
+
+.mipos-sale-form .mipos-delete {
+	margin-left: 12px;
+}
+
+/* Paginador compartido (Clientes, Cotizaciones y Ventas). Lo dibuja
+   `MIPOS_Admin::pager()`. */
+.mipos-pager {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 14px 0;
+}
+
+.mipos-pager__item {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 36px;
+	min-height: 36px;
+	padding: 0 8px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	background: #fff;
+	text-decoration: none;
+}
+
+.mipos-pager__item.is-active {
+	border-color: var(--mipos-accent);
+	background: #f0f6fc;
+	font-weight: 600;
+}
+
+/* El salto entre páginas lejanas. Se alinea con los botones pero no es uno:
+   ni borde ni fondo, para que no se intente tocar. */
+.mipos-pager__hueco {
+	display: inline-flex;
+	align-items: flex-end;
+	min-height: 36px;
+	padding: 0 2px;
+	color: #646970;
+}
+
+/* Barra de filtros (clientes, gastos) */
+.mipos-filters {
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	padding: 12px 16px;
+	margin: 0 0 16px;
+}
+
+.mipos-filters__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	/* Fila 12, columna 16: los dos campos cortos de "Debe" (110 px cada uno)
+	   quedaban casi juntos y se leían como uno solo. */
+	gap: 12px 16px;
+	margin: 0;
+}
+
+.mipos-filters__field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.mipos-filters__field > span {
+	font-size: 12px;
+	color: #646970;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.mipos-filters__field input,
+.mipos-filters__field select {
+	min-width: 150px;
+}
+
+.mipos-filters__field--small input {
+	min-width: 130px;
+	width: 130px;
+}
+
+/* El buscador de Ventas: es el campo que más se usa de la fila y el que lleva
+   texto largo —el nombre de un producto—, así que pide más que los 150 px del
+   resto. `max-width` en porcentaje para que en el teléfono no se salga. */
+.mipos-filters__field--wide input {
+	min-width: 260px;
+	max-width: 100%;
+}
+
+/* El cambio de producto. La fila de lo que trae de vuelta va en verde y con el
+   signo menos delante: es lo único que se RESTA de lo que hay que cobrar, y en
+   una columna de cifras todas iguales eso se pasa por alto. */
+.mipos-cambio-row {
+	color: var(--mipos-ok);
+}
+
+/* Las líneas de la boleta que se está cambiando. Tabla estrecha dentro de la
+   ventanita: el nombre se lleva lo que sobre y las dos cifras piden lo suyo. */
+.mipos-cambio-lineas {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 14px;
+}
+
+.mipos-cambio-lineas th {
+	text-align: left;
+	font-size: 12px;
+	color: #646970;
+	border-bottom: 1px solid var(--mipos-line);
+	padding: 4px 6px;
+}
+
+.mipos-cambio-lineas td {
+	padding: 6px;
+	border-bottom: 1px solid var(--mipos-line);
+	vertical-align: middle;
+}
+
+.mipos-cambio-lineas .mipos-cambio-num {
+	text-align: right;
+	white-space: nowrap;
+	width: 1%;
+}
+
+/* Con el dedo hay que poder escribir la cantidad sin apuntar. */
+.mipos-cambio-lineas input[type="number"] {
+	width: 72px;
+	text-align: right;
+}
+
+.mipos-filters__actions {
+	display: flex;
+	gap: 6px;
+	padding-bottom: 1px;
+}
+
+.mipos-tag--alert {
+	background: #fcf0f1;
+	color: var(--mipos-danger);
+	margin-left: 0;
+	margin-top: 4px;
+}
+
+/* Ajustes de la boleta: formulario a la izquierda, papel a la derecha */
+.mipos-receipt-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 24px;
+	align-items: start;
+}
+
+.mipos-receipt-preview {
+	position: sticky;
+	top: 40px;
+}
+
+.mipos-receipt-preview .mipos-panel {
+	margin: 0;
+}
+
+/* Selector del logo desde la biblioteca */
+.mipos-media__search {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	margin: 6px 0;
+}
+
+.mipos-media__search input[type="search"] {
+	flex: 1;
+	max-width: 260px;
+}
+
+.mipos-media {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+	gap: 8px;
+	max-width: 520px;
+	max-height: 300px;
+	overflow-y: auto;
+	padding: 8px;
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+}
+
+.mipos-media__item {
+	position: relative;
+	display: block;
+	border: 2px solid transparent;
+	border-radius: 4px;
+	cursor: pointer;
+	overflow: hidden;
+	aspect-ratio: 1;
+	background: #f6f7f7;
+}
+
+.mipos-media__item img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	display: block;
+}
+
+.mipos-media__item input {
+	position: absolute;
+	top: 4px;
+	left: 4px;
+	margin: 0;
+	z-index: 1;
+}
+
+.mipos-media__item:has( input:checked ) {
+	border-color: var(--mipos-accent, #1f8a70);
+	box-shadow: 0 0 0 1px var(--mipos-accent, #1f8a70);
+}
+
+.mipos-media__item.is-current::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border: 2px dashed #2271b1;
+	border-radius: 2px;
+	pointer-events: none;
+}
+
+.mipos-media__item--none {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	font-size: 11px;
+	color: #646970;
+	padding: 4px;
+	border: 1px dashed var(--mipos-line);
+}
+
+.mipos-media__item--none input {
+	position: static;
+	margin-right: 4px;
+}
+
+.mipos-cash-open {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	font-size: 12px;
+	color: #50575e;
+}
+
+.mipos-cash-open input[type="number"] {
+	width: 110px;
+}
+
+.mipos-num {
+	text-align: right;
+	white-space: nowrap;
+}
+
+/* La nota de "salió en una venta con descuento", debajo del nombre.
+
+   El peso va explícito: en el teléfono esta celda es el título de la tarjeta y
+   lleva `font-weight: 600`, que la nota heredaba — quedaba tan marcada como el
+   nombre del producto, que es lo contrario de lo que hace una nota. */
+.mipos-fila-dto {
+	display: block;
+	margin-top: 2px;
+	font-weight: 400;
+}
+
+/* La cabecera tiene que alinearse igual que su columna.
+   `.mipos-num` sola no alcanza: es (0,1,0) y `.widefat th` de WordPress es
+   (0,1,1), así que le ganaba y dejaba los títulos a la izquierda con los
+   números a la derecha — la tabla se veía corrida. Con el nombre de la tabla
+   delante son (0,2,1) y mandan. Misma familia que la trampa de la etiqueta de
+   las tarjetas. */
+.mipos-products-table th.mipos-num,
+.mipos-products-table td.mipos-num,
+.mipos-products-table tfoot th.mipos-num {
+	width: 110px;
+	text-align: right;
+}
+
+.mipos-products-table tfoot th {
+	border-top: 2px solid var(--mipos-line);
+	font-weight: 700;
+}
+
+.mipos-summary__period {
+	font-size: 15px !important;
+	line-height: 1.3;
+	display: block;
+}
+
+/* El selector de botones fijos, en Ajustes. */
+.mipos-fijos__lista {
+	margin: 0 0 8px;
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.mipos-fijo {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 6px 4px 10px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 999px;
+	background: #fff;
+}
+
+.mipos-fijo__quitar {
+	color: #646970;
+	text-decoration: none;
+	font-size: 16px;
+	line-height: 1;
+}
+
+.mipos-fijo__quitar:hover {
+	color: var(--mipos-danger);
+}
+
+.mipos-fijos__buscar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.mipos-fijos__resultados {
+	margin-top: 6px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	max-width: 420px;
+	max-height: 220px;
+	overflow-y: auto;
+	background: #fff;
+}
+
+.mipos-fijo__opcion {
+	display: block;
+	width: 100%;
+	text-align: left;
+	border: 0;
+	border-bottom: 1px solid var(--mipos-line);
+	background: none;
+	padding: 8px 12px;
+	cursor: pointer;
+	font: inherit;
+}
+
+.mipos-fijo__opcion:last-child {
+	border-bottom: 0;
+}
+
+.mipos-fijo__opcion:hover {
+	background: var(--mipos-soft);
+}
+
+/* Los botones de lo que más se vende, entre las esperas y el buscador.
+   Rejilla fluida como la del arqueo: se acomoda sola al ancho que haya. */
+.mipos-rapidos {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 8px;
+
+	/* La misma raya con la que cierra la tira de esperas. Encima del campo de
+	   escaneo son dos bandas seguidas y sin línea se leen como un amontonamiento
+	   solo, sin saber dónde termina una y empieza el buscador. */
+	margin-bottom: 12px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--mipos-line);
+}
+
+.mipos-rapidos__rotulo {
+	grid-column: 1 / -1;
+	font-size: 12px;
+	color: #646970;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.mipos-rapido {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	grid-template-areas:
+		"img nombre"
+		"img precio";
+	align-items: center;
+	gap: 0 8px;
+	min-height: 56px;
+	padding: 8px 10px;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	background: #fff;
+	text-align: left;
+	cursor: pointer;
+	font: inherit;
+}
+
+.mipos-rapido:hover,
+.mipos-rapido:focus {
+	border-color: var(--mipos-accent);
+	background: var(--mipos-soft);
+}
+
+.mipos-rapido .mipos-thumb { grid-area: img; }
+
+.mipos-rapido__nombre {
+	grid-area: nombre;
+	font-weight: 600;
+	line-height: 1.2;
+	/* Dos renglones y corta: un nombre largo no puede estirar el botón y
+	   descuadrar la fila entera. */
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.mipos-rapido__precio {
+	grid-area: precio;
+	color: #646970;
+}
+
+/* Precios de compra: el desplegable con todas las compras de un producto.
+   Va en una fila con `colspan` y no dentro de una celda, porque ahí quedaría
+   preso del ancho de su columna (trampa 38). */
+.mipos-precios__detalle td {
+	padding-top: 0;
+}
+
+.mipos-precios__detalle summary {
+	cursor: pointer;
+	color: var(--mipos-accent);
+	font-size: 12px;
+}
+
+.mipos-precios__lista {
+	margin: 8px 0 4px;
+	list-style: none;
+}
+
+.mipos-precios__lista li {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	padding: 4px 0;
+	border-bottom: 1px solid var(--mipos-line);
+}
+
+.mipos-precios__lista li:last-child {
+	border-bottom: 0;
+}
+
+/* Todos los precios anteriores, en la propia fila. El punto entre precio y
+   precio lo pone el CSS y no el HTML: así no queda un punto suelto colgando al
+   final cuando la última cifra cae justo en el borde de la celda. */
+.mipos-precios__cadena {
+	display: inline-flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 2px 6px;
+}
+
+.mipos-precios__cadena span + span::before {
+	content: "·";
+	color: #8c8f94;
+	margin-right: 6px;
+}
+
+/* La nota debajo del dato de una celda. El nombre `.nota-fila` es de la hoja
+   imprimible y su estilo vive en `MIPOS_Doc`: acá dentro no llega, así que
+   usarlo dejaba la nota del mismo tamaño y color que el precio. */
+.mipos-precios__nota {
+	display: block;
+	font-size: 0.9em;
+	color: #50575e;
+}
+
+/* La tira de ventas apartadas, encima del buscador del POS. */
+.mipos-esperas {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 10px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--mipos-line);
+}
+
+.mipos-esperas__rotulo {
+	font-size: 12px;
+	color: #646970;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+/* Cada ficha son DOS botones pegados: el grande retoma, la ✕ descarta. Van en
+   un contenedor propio para que el borde los envuelva como una sola pieza. */
+.mipos-espera {
+	display: inline-flex;
+	align-items: stretch;
+	border: 1px solid var(--mipos-line);
+	border-radius: 999px;
+	background: #fff;
+	overflow: hidden;
+}
+
+.mipos-espera__retomar,
+.mipos-espera__tirar {
+	border: 0;
+	background: none;
+	cursor: pointer;
+	font: inherit;
+	color: var(--mipos-ink);
+	min-height: 34px;
+	padding: 0 12px;
+}
+
+.mipos-espera__retomar small {
+	color: #646970;
+	margin-left: 4px;
+}
+
+.mipos-espera__retomar:hover {
+	background: #f0f6fc;
+}
+
+.mipos-espera__tirar {
+	padding: 0 10px;
+	border-left: 1px solid var(--mipos-line);
+	color: #646970;
+	font-size: 16px;
+	line-height: 1;
+}
+
+.mipos-espera__tirar:hover {
+	background: #fcf0f1;
+	color: var(--mipos-danger);
+}
+
+/* Los documentos de Reportes, en su propia fila debajo de los filtros. Antes
+   colgaban del mismo renglón que las pastillas del período, junto con el campo
+   de efectivo inicial: en el teléfono era una torre de controles antes de
+   llegar al primer número. El efectivo se fue al panel del arqueo, que es de
+   donde parte su cuenta. */
+.mipos-docs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 12px;
+}
+
+.mipos-steps {
+	margin: 8px 0 12px 18px;
+	color: #50575e;
+	max-width: 640px;
+}
+
+.mipos-steps li {
+	margin-bottom: 4px;
+}
+
+.mipos-logo-current {
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	border-radius: 4px;
+	padding: 10px;
+	display: inline-block;
+	margin: 0 0 8px;
+}
+
+.mipos-logo-current img {
+	display: block;
+	max-width: 220px;
+	max-height: 120px;
+	height: auto;
+}
+
+/* El papel se muestra al ancho real: 80 mm ≈ 302 px, 58 mm ≈ 219 px. */
+.mipos-paper {
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	box-shadow: 0 1px 4px rgba( 0, 0, 0, 0.08 );
+	margin: 12px 0;
+	overflow: hidden;
+}
+
+.mipos-paper iframe {
+	display: block;
+	border: 0;
+	width: 100%;
+	height: 560px;
+}
+
+.mipos-paper--80 { width: 302px; }
+.mipos-paper--58 { width: 219px; }
+
+@media screen and ( max-width: 1100px ) {
+	.mipos-receipt-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.mipos-receipt-preview {
+		position: static;
+	}
+}
+
+.mipos-two-col {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 16px;
+}
+
+/* La fila que lleva el gráfico de ventas se parte antes que las demás.
+   `.mipos-chart` tiene `min-width: 560px` — por debajo de eso el gráfico se
+   desliza dentro de su panel en vez de encogerse — y con el `auto-fit` de arriba
+   eso pasaba ya a 1000 px de pantalla. A partir de 1200 px cada mitad da de
+   sobra; por debajo, cada panel se lleva el ancho completo. */
+.mipos-two-col--grafico {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+@media screen and ( max-width: 1200px ) {
+	.mipos-two-col--grafico {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.mipos-debt {
+	color: var(--mipos-danger);
+}
+
+.mipos-credit {
+	color: var(--mipos-ok);
+}
+
+.mipos-delete {
+	color: var(--mipos-danger);
+}
+
+.mipos-search-form {
+	margin: 10px 0;
+}
+
+/* ---------- Reportes ---------- */
+
+.mipos-range {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 16px 0 10px;
+}
+
+.mipos-range__item {
+	border: 1px solid var(--mipos-line);
+	background: #fff;
+	border-radius: 999px;
+	padding: 5px 14px;
+	text-decoration: none;
+	color: var(--mipos-ink);
+	font-size: 13px;
+}
+
+.mipos-range__item:hover {
+	border-color: var(--mipos-accent);
+}
+
+.mipos-range__item.is-active {
+	background: var(--mipos-ink);
+	border-color: var(--mipos-ink);
+	color: #fff;
+}
+
+.mipos-range__custom {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
+	font-size: 13px;
+}
+
+.mipos-range__custom label {
+	color: #646970;
+}
+
+.mipos-kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+	margin: 16px 0;
+}
+
+.mipos-kpi {
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	border-radius: 6px;
+	padding: 14px 16px;
+}
+
+.mipos-kpi--accent {
+	border-left: 4px solid #1f8a70;
+}
+
+.mipos-kpi__label {
+	display: block;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #646970;
+	margin-bottom: 4px;
+}
+
+.mipos-kpi strong {
+	display: block;
+	font-size: 26px;
+	line-height: 1.15;
+	font-variant-numeric: tabular-nums;
+}
+
+.mipos-kpi__foot {
+	display: block;
+	font-size: 12px;
+	color: #646970;
+	margin-top: 4px;
+}
+
+/* La variación contra el período anterior. Va debajo del pie y con color, que
+   es lo que se mira de reojo: verde si la noticia es buena, rojo si no.
+
+   "Buena" no es "sube": en la tarjeta de gastos subir es malo, y de eso decide
+   quien llama a `delta_html()`, no el CSS. */
+.mipos-kpi__delta {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	margin-top: 2px;
+}
+
+.mipos-kpi__delta.is-buena {
+	color: var(--mipos-ok);
+}
+
+.mipos-kpi__delta.is-mala {
+	color: var(--mipos-danger);
+}
+
+/* El renglón que dice con qué fechas se compara. Pegado a las tarjetas, porque
+   habla de ellas. */
+.mipos-kpis__contra {
+	margin: 0 0 6px;
+}
+
+.mipos-panel__head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.mipos-panel__head h2 {
+	margin: 0;
+}
+
+.mipos-legend {
+	display: flex;
+	gap: 14px;
+	font-size: 12px;
+	color: #646970;
+}
+
+.mipos-legend i,
+.mipos-legend-list i {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 2px;
+	margin-right: 5px;
+	vertical-align: baseline;
+}
+
+.mipos-chart-wrap {
+	overflow-x: auto;
+	margin-top: 12px;
+}
+
+
+.mipos-chart {
+	width: 100%;
+	min-width: 560px;
+	height: auto;
+	display: block;
+}
+
+.mipos-chart rect {
+	transition: opacity 0.15s ease;
+}
+
+.mipos-chart g:hover rect,
+.mipos-chart rect:hover {
+	opacity: 0.75;
+}
+
+/* Los bloques por pregunta. El título del bloque es un `h2` como los de los
+   paneles —no se degradaron a `h3` para no tocar doce paneles y su CSS— pero se
+   ve distinto: más grande, con su raya arriba y bien separado. */
+.mipos-bloque {
+	font-size: 17px;
+	margin: 30px 0 10px;
+	padding-top: 16px;
+	border-top: 2px solid var(--mipos-line);
+}
+
+.mipos-panel .mipos-bloque {
+	margin-top: 0;
+	border-top: 0;
+	padding-top: 0;
+}
+
+/* La tira de atajos. Se envuelve sola en el teléfono, donde es más útil que en
+   el computador: la página es cuatro veces más larga ahí. */
+.mipos-anclas {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 14px 0 4px;
+}
+
+.mipos-anclas a {
+	border: 1px solid var(--mipos-line);
+	border-radius: 14px;
+	padding: 4px 12px;
+	text-decoration: none;
+	font-size: 13px;
+	background: #fff;
+}
+
+.mipos-anclas a:hover {
+	border-color: var(--mipos-accent);
+}
+
+/* Encabezados que ordenan al tocarlos. El enlace ocupa la celda entera para que
+   el blanco de al lado del texto también sirva: una zona de toque de 20 px en el
+   teléfono es una zona de toque que se falla. */
+.mipos-th-orden a {
+	display: block;
+	color: inherit;
+	text-decoration: none;
+}
+
+.mipos-th-orden a:hover,
+.mipos-th-orden a:focus {
+	color: var(--mipos-accent);
+	text-decoration: underline;
+}
+
+/* La columna por la que está ordenado se lee más fuerte que las demás, que es lo
+   único que la distingue cuando la flecha queda fuera de la vista. */
+.mipos-th-orden.is-activa a {
+	color: var(--mipos-accent);
+}
+
+/* La tira para ordenar del teléfono. **Acá no se toca el `display`**: ponérselo
+   le ganaría a `.mipos-only-phone` —las dos son una clase, así que manda la que
+   va después— y la tira saldría también en el computador. La colocación va en la
+   media query del teléfono, que es donde se ve. */
+.mipos-orden-tira__rotulo {
+	color: var(--mipos-muted);
+	font-size: 12px;
+}
+
+.mipos-orden-tira__item {
+	border: 1px solid var(--mipos-line);
+	border-radius: 14px;
+	padding: 5px 11px;
+	text-decoration: none;
+	font-size: 13px;
+	background: #fff;
+	white-space: nowrap;
+}
+
+.mipos-orden-tira__item.is-activa {
+	border-color: var(--mipos-accent);
+	background: #f0f6fc;
+	font-weight: 600;
+}
+
+/* La resta escrita, para cuando un solo tramo no da para un gráfico. Es la
+   misma idea que el pie de "Plata que entró": enseñar la resta en vez de
+   explicarla (decisión 49). */
+.mipos-resta {
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.mipos-resta li {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	padding: 7px 0;
+	border-bottom: 1px solid var(--mipos-line);
+	margin: 0;
+}
+
+.mipos-resta li span {
+	color: var(--mipos-muted);
+}
+
+.mipos-resta__total {
+	border-bottom: 0;
+	font-size: 15px;
+}
+
+.mipos-resta__total span {
+	color: inherit;
+	font-weight: 600;
+}
+
+.mipos-donut-row {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	flex-wrap: wrap;
+}
+
+.mipos-donut {
+	width: 170px;
+	height: 170px;
+	flex: none;
+}
+
+.mipos-legend-list {
+	flex: 1;
+	min-width: 180px;
+	margin: 0;
+	list-style: none;
+}
+
+.mipos-legend-list li {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	padding: 4px 0;
+	border-bottom: 1px solid var(--mipos-line);
+	font-size: 13px;
+}
+
+.mipos-legend-list li:last-child {
+	border-bottom: 0;
+}
+
+.mipos-legend-list__name {
+	flex: 1;
+}
+
+.mipos-legend-list__value {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.mipos-legend-list__value em {
+	color: #646970;
+	font-style: normal;
+	font-size: 12px;
+	margin-left: 4px;
+}
+
+.mipos-rank {
+	margin: 0;
+	list-style: none;
+}
+
+.mipos-rank li {
+	margin-bottom: 10px;
+}
+
+.mipos-rank__head {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	font-size: 13px;
+	margin-bottom: 3px;
+}
+
+.mipos-rank__bar {
+	background: #eef0f2;
+	border-radius: 3px;
+	height: 8px;
+	overflow: hidden;
+}
+
+.mipos-rank__bar span {
+	display: block;
+	height: 100%;
+	border-radius: 3px;
+}
+
+/* ---------- Importación ---------- */
+
+.mipos-result__list {
+	margin: 8px 0 0 18px;
+	list-style: disc;
+	font-size: 13px;
+}
+
+.mipos-result__list--error li {
+	color: var(--mipos-danger);
+}
+
+.mipos-result h3 {
+	font-size: 13px;
+	margin-bottom: 4px;
+}
+
+.mipos-panel h3 code {
+	font-size: 12px;
+	word-break: break-all;
+}
+
+/* Dentro de la ventana emergente el ancho lo pone el modal */
+.mipos-frame .mipos-wrap {
+	max-width: none;
+}
+
+/* ==========================================================================
+   Teléfono: la pantalla Vender de pie, con una sola mano.
+   El corte es 782 px, el mismo en el que WordPress achica su propio panel.
+   ========================================================================== */
+
+@media screen and ( max-width: 782px ) {
+
+	.mipos-only-desk {
+		display: none;
+	}
+
+	.mipos-only-phone {
+		display: block;
+	}
+
+	/* En el teléfono sí se coloca: los atajos en una fila que se parte sola. Van
+	   arriba de la tabla porque ahí la tabla son tarjetas y puede medir pantallas
+	   enteras: al final nadie los vería. */
+	.mipos-orden-tira {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex-wrap: wrap;
+		margin: 10px 0;
+	}
+
+	.mipos-wrap {
+		/* Hueco para la barra fija del total. */
+		padding-bottom: 84px;
+	}
+
+	.mipos-topbar h1 {
+		font-size: 20px;
+		margin: 0 0 4px;
+	}
+
+	.mipos-hint {
+		font-size: 13px;
+	}
+
+	.mipos-layout {
+		gap: 12px;
+		margin-top: 12px;
+	}
+
+	.mipos-panel {
+		padding: 12px;
+		margin-bottom: 12px;
+	}
+
+	/* Los botones rápidos, de dos en dos y más altos para el dedo. */
+	.mipos-rapidos {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 6px;
+	}
+
+	.mipos-rapido {
+		min-height: 62px;
+	}
+
+	/* Escaneo: el campo ocupa el ancho y los botones van abajo. */
+	.mipos-scan {
+		display: block;
+	}
+
+	.mipos-scan input {
+		width: 100%;
+		font-size: 17px;
+		padding: 12px;
+		margin-bottom: 8px;
+	}
+
+	/* Las dos filas ya las arma la rejilla de más arriba; acá solo se
+	   agrandan para el dedo. En una sola línea pedían 372 px de los 305 que
+	   hay, y "+ Cobro libre" se salía del panel. */
+	.mipos-scan__actions .button {
+		min-width: 0;
+		min-height: 44px;
+		font-size: 15px;
+		padding: 0 10px;
+	}
+
+	/* Resultados de búsqueda: filas grandes para el dedo. */
+	.mipos-results {
+		max-height: 50vh;
+	}
+
+	.mipos-result {
+		padding: 12px;
+		min-height: 52px;
+		align-content: center;
+	}
+
+	.mipos-result__name {
+		font-size: 15px;
+	}
+
+	/* ---- El carrito deja de ser tabla y pasa a ser una lista de tarjetas ---- */
+
+	.mipos-cart,
+	.mipos-cart tbody,
+	.mipos-cart tr,
+	.mipos-cart td {
+		display: block;
+		width: auto;
+	}
+
+	.mipos-cart thead {
+		display: none;
+	}
+
+	.mipos-cart tr {
+		display: grid;
+		/* `max-content` y no `auto`: con `auto` el navegador podía encoger la
+		   columna de la cantidad por debajo de lo que miden sus tres botones,
+		   y como no se achican se salían y el campo del precio los tapaba.
+		   El que cede espacio es el precio, que para eso es `1fr`. */
+		grid-template-columns: max-content minmax(0, 1fr) max-content;
+		grid-template-areas:
+			"nombre nombre quitar"
+			"cant   precio total";
+		align-items: center;
+		gap: 8px 10px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--mipos-line);
+	}
+
+	.mipos-cart td {
+		border-bottom: 0;
+		padding: 0;
+	}
+
+	.mipos-cart .col-name {
+		grid-area: nombre;
+		font-weight: 600;
+		font-size: 15px;
+		line-height: 1.3;
+	}
+
+	.mipos-cart .col-actions {
+		grid-area: quitar;
+	}
+
+	.mipos-cart .col-qty {
+		grid-area: cant;
+	}
+
+	.mipos-cart .col-price {
+		grid-area: precio;
+	}
+
+	/* En el escritorio estas dos celdas miden 110 px fijos. Ese ancho también
+	   llegaba al teléfono —`.mipos-cart td { width: auto }` no alcanzaba a
+	   ganarle por especificidad—, así que los tres controles de la cantidad
+	   (40 + 46 + 40 y sus separaciones) no cabían: se salían de su celda y el
+	   campo del precio los tapaba. Acá manda la rejilla. */
+	.mipos-cart .col-qty,
+	.mipos-cart .col-price,
+	.mipos-cart .col-total {
+		width: auto;
+	}
+
+	.mipos-cart .col-total {
+		grid-area: total;
+		font-size: 16px;
+	}
+
+	/* Cantidad con botones: escribir en un campo diminuto es un suplicio. */
+	.mipos-step {
+		display: block;
+		width: 40px;
+		height: 40px;
+		flex: none;
+		border: 1px solid var(--mipos-line);
+		background: #fff;
+		border-radius: 4px;
+		font-size: 20px;
+		line-height: 1;
+		color: var(--mipos-ink);
+		cursor: pointer;
+	}
+
+	.mipos-step:active {
+		background: var(--mipos-soft);
+	}
+
+	.mipos-cart .col-qty {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.mipos-cart .mipos-qty {
+		/* Rígido a propósito: si se encoge, el número deja de leerse. */
+		flex: none;
+		width: 46px;
+		min-width: 0;
+		text-align: center;
+		padding: 0 2px;
+	}
+
+	.mipos-cart .mipos-qty,
+	.mipos-cart .mipos-price {
+		height: 40px;
+		font-size: 16px;
+	}
+
+	.mipos-cart .mipos-price {
+		width: 100%;
+	}
+
+	.mipos-remove {
+		font-size: 26px;
+		padding: 0 8px;
+		min-width: 40px;
+		min-height: 40px;
+	}
+
+	/* ---- Panel de cobro ---- */
+
+	.mipos-field input[type="text"],
+	.mipos-field input[type="tel"],
+	.mipos-field input[type="number"],
+	.mipos-field select {
+		min-height: 44px;
+		font-size: 16px;
+	}
+
+	.mipos-methods {
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		gap: 8px;
+	}
+
+	/* El campo de búsqueda se lleva la línea entera y los botones van debajo,
+	   repartidos. Con los tres en fila el campo quedaba en 128 px. */
+	.mipos-compra__buscar input {
+		flex: 1 1 100%;
+	}
+
+	.mipos-compra__buscar .button {
+		flex: 1 1 auto;
+		min-height: 40px;
+	}
+
+	/* En Compras Productos los pares van uno debajo del otro: a 375 px, dos
+	   columnas dejan el campo del proveedor en 148 px y no cabe un nombre.
+	   Solo acá: en el cobro libre el par es Precio + Cantidad, que sí cabe. */
+	.mipos-compra-form > .mipos-field-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.mipos-method {
+		min-height: 48px;
+		font-size: 14px;
+	}
+
+	.mipos-total-row {
+		font-size: 16px;
+	}
+
+	.mipos-total-row--big {
+		font-size: 26px;
+	}
+
+	.mipos-checkout {
+		min-height: 54px;
+		font-size: 19px !important;
+	}
+
+	.mipos-clear {
+		min-height: 44px;
+	}
+
+	/* ---- Barra fija con el total ---- */
+
+	.mipos-bar {
+		display: flex;
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 9990;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 14px;
+		padding-bottom: calc( 10px + env( safe-area-inset-bottom ) );
+		background: #fff;
+		border-top: 1px solid var(--mipos-line);
+		box-shadow: 0 -2px 10px rgba( 0, 0, 0, 0.12 );
+	}
+
+	.mipos-bar[hidden] {
+		display: none;
+	}
+
+	.mipos-bar__sum {
+		flex: 1;
+		min-width: 0;
+		line-height: 1.2;
+	}
+
+	.mipos-bar__count {
+		display: block;
+		font-size: 12px;
+		color: #646970;
+	}
+
+	.mipos-bar__sum strong {
+		font-size: 21px;
+	}
+
+	.mipos-bar .button {
+		min-height: 46px;
+		padding: 0 18px;
+		font-size: 16px;
+	}
+
+	.mipos-customer__acciones .button {
+		min-height: 40px;
+	}
+
+	/* ---- Ventana de cliente nuevo: hoja pegada abajo ---- */
+
+	.mipos-modal {
+		align-items: flex-end;
+	}
+
+	.mipos-modal__box {
+		/* El alto máximo y el desplazamiento vienen de la regla de arriba. */
+		width: 100%;
+		border-radius: 12px 12px 0 0;
+		padding: 18px 16px;
+		padding-bottom: calc( 18px + env( safe-area-inset-bottom ) );
+	}
+
+	.mipos-modal__actions .button {
+		flex: 1;
+		min-height: 46px;
+	}
+
+	/* Dentro de la ventana emergente el marco aprieta menos. */
+	.mipos-frame {
+		padding: 10px 12px 40px;
+	}
+}
+
+/* ==========================================================================
+   Teléfono: el resto de las pantallas (Reportes, Productos vendidos, Gastos,
+   Clientes, Histórico y Ajustes).
+
+   WordPress sí sabe achicar sus tablas, pero solo si la fila trae la clase
+   `column-primary`, que estas no usan: sin ella nada se apila y la tabla queda
+   apretada o se sale de la pantalla. Así que el apilado lo hacemos nosotros,
+   igual que en el carrito: cada fila pasa a ser una tarjeta y cada celda
+   muestra su título con `data-colname`.
+   ========================================================================== */
+
+@media screen and ( max-width: 782px ) {
+
+	/* ---- Navegación entre pantallas ----
+
+	   WordPress esconde su menú POS bajo este ancho y pliega el lateral, así
+	   que sin esto había que abrir la hamburguesa y buscar en toda la lista
+	   del panel. Se desliza de lado si no caben todas. */
+
+	.mipos-nav {
+		display: flex;
+		gap: 6px;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		/* Sin márgenes negativos: el -10px de la derecha empujaba la página
+		   10 px afuera y se podía desplazar de lado. No vale la pena por
+		   llegar al borde. */
+		padding: 8px 0;
+		margin: 0 0 4px;
+		background: #fff;
+		border-bottom: 1px solid var(--mipos-line);
+		scrollbar-width: none;
+	}
+
+	.mipos-nav::-webkit-scrollbar {
+		display: none;
+	}
+
+	.mipos-nav__item {
+		flex: none;
+		display: flex;
+		align-items: center;
+		min-height: 38px;
+		padding: 0 14px;
+		border: 1px solid var(--mipos-line);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--mipos-ink);
+		font-size: 14px;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.mipos-nav__item.is-active {
+		background: var(--mipos-ink);
+		border-color: var(--mipos-ink);
+		color: #fff;
+		font-weight: 600;
+	}
+
+	/* ---- Tablas de datos convertidas en tarjetas ---- */
+
+	.mipos-cards,
+	.mipos-cards tbody,
+	.mipos-cards tfoot,
+	.mipos-cards tr,
+	.mipos-cards td,
+	.mipos-cards th {
+		display: block;
+		width: auto;
+	}
+
+	/* Los títulos pasan a cada celda, así que la cabecera sobra. */
+	.mipos-cards thead {
+		display: none;
+	}
+
+	.mipos-cards tr {
+		background: #fff;
+		border: 1px solid var(--mipos-line);
+		border-radius: 6px;
+		padding: 10px 12px;
+		margin-bottom: 10px;
+	}
+
+	.mipos-cards td {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+		padding: 3px 0;
+		border: 0;
+		text-align: right;
+	}
+
+	/* WordPress dibuja su propia etiqueta en el MISMO `::before`, leyendo el
+	   mismo `data-colname`, pero la manda a posición absoluta pegada a la
+	   izquierda (así funciona su modo móvil). Al ser el mismo pseudo-elemento
+	   las dos reglas se mezclan, y como su selector es más específico
+	   (0,4,3 contra 0,1,2) ganaba la suya: la etiqueta quedaba encima del dato.
+	   Por eso hay que devolverla al flujo a la fuerza. Renombrar el atributo no
+	   sirve: su `content` seguiría ganando y la etiqueta desaparecería. */
+	.mipos-cards td::before {
+		content: attr( data-colname );
+		position: static !important;
+		width: auto !important;
+		overflow: visible !important;
+		white-space: normal !important;
+		text-overflow: clip !important;
+		flex: 0 0 auto;
+		color: #646970;
+		font-weight: 400;
+		text-align: left;
+	}
+
+	/* Sin título no hay dos columnas que separar (celdas de acciones). */
+	.mipos-cards td:not([data-colname]) {
+		justify-content: flex-end;
+	}
+
+	.mipos-cards td:not([data-colname])::before {
+		content: none;
+	}
+
+	/* Sin dato no hay nada que etiquetar: en la tarjeta solo estorbaría. */
+	.mipos-cards td:empty {
+		display: none;
+	}
+
+	/* La primera celda es el nombre: encabeza la tarjeta, a lo ancho. */
+	.mipos-cards td:first-child {
+		display: block;
+		text-align: left;
+		font-weight: 600;
+		font-size: 15px;
+		line-height: 1.35;
+		padding-bottom: 8px;
+		margin-bottom: 6px;
+		border-bottom: 1px solid var(--mipos-line);
+	}
+
+	.mipos-cards td:first-child::before {
+		content: none;
+	}
+
+	/* Los números dejan de ir a la derecha: ya los alinea el flex. */
+	.mipos-cards td.mipos-num {
+		white-space: normal;
+	}
+
+	/* En la tarjeta cada dato va pegado a la derecha, frente a su etiqueta. El
+	   monto y los botones de "Debe" tienen que hacer lo mismo o esa fila queda
+	   coja, con los botones a media tarjeta y un hueco al costado. */
+	.mipos-cards .mipos-debe {
+		justify-content: flex-end;
+	}
+
+	.mipos-products-table th.mipos-num,
+	.mipos-products-table td.mipos-num {
+		width: auto;
+	}
+
+
+	/* El resumen a lo ancho: al lado del botón no cabe en 305 px. */
+	.mipos-cat-resumen {
+		flex: 1 0 100%;
+	}
+
+	/* La barra de imprimir códigos: botón a lo ancho y alto de dedo. */
+	.mipos-cat-acciones .button {
+		width: 100%;
+		min-height: 44px;
+	}
+
+	.mipos-cat-todos {
+		min-height: 44px;
+	}
+
+	/* Catálogo: los campos a lo ancho de la tarjeta, que en 148 px no se lee
+	   un código de trece cifras. */
+	.mipos-catalogo input[type="number"],
+	.mipos-catalogo input[type="text"] {
+		max-width: 100%;
+	}
+
+	.mipos-catalogo .mipos-cat-estado {
+		width: auto;
+	}
+
+	/* Ventas: cada venta son DOS `<tr>` — los datos y el formulario de
+	   corrección — y en tarjeta eso se vería como dos tarjetas sueltas sin
+	   relación. Se pega la segunda a la primera para que se lean como una. */
+	.mipos-cards tr.mipos-sale-edit,
+	.mipos-cards tr.mipos-detalle-fila {
+		margin-top: -10px;
+		border-top: 0;
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+		padding-top: 0;
+	}
+
+	/* Sin `data-colname` la celda se iría a la derecha por la regla de las
+	   celdas de acciones, y acá lo que hay dentro es un formulario entero. */
+	.mipos-cards tr.mipos-sale-edit td,
+	.mipos-cards tr.mipos-detalle-fila td {
+		display: block;
+		text-align: left;
+	}
+
+	.mipos-sale-form {
+		max-width: 100%;
+	}
+
+	/* Fila de "no hay nada que mostrar": sin tarjeta ni adornos. */
+	.mipos-cards tr.mipos-cards__empty {
+		border: 0;
+		padding: 0;
+		background: transparent;
+	}
+
+	.mipos-cards tr.mipos-cards__empty td:first-child {
+		border-bottom: 0;
+		font-weight: 400;
+	}
+
+	/* Totales al pie: se leen como una tarjeta más, pero destacada. */
+	.mipos-cards tfoot tr {
+		border-color: var(--mipos-ink);
+	}
+
+	.mipos-cards tfoot th {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 3px 0;
+		text-align: right;
+		border: 0;
+	}
+
+	.mipos-cards tfoot th::before {
+		content: attr( data-colname );
+		position: static !important;
+		width: auto !important;
+		white-space: normal !important;
+		color: #646970;
+		font-weight: 400;
+		text-align: left;
+	}
+
+	.mipos-cards tfoot th:first-child {
+		display: block;
+		text-align: left;
+		border-bottom: 1px solid var(--mipos-line);
+		padding-bottom: 8px;
+		margin-bottom: 6px;
+	}
+
+	.mipos-cards tfoot th:first-child::before {
+		content: none;
+	}
+
+	/* Las celdas vacías del pie —las columnas que esa fila no usa— no pintan
+	   nada en la tarjeta, pero sí ocupan su renglón. Fuera. */
+	.mipos-cards tfoot th:empty {
+		display: none;
+	}
+
+	/* El detalle de una compra: el nombre arriba y los números abajo, que a
+	   305 px las dos cosas en la misma línea se parten feo. */
+	.mipos-compra-detalle__lista li {
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.mipos-compra-detalle summary {
+		font-size: 14px;
+		padding: 8px 0;
+	}
+
+	/* La tabla de la compra se apila como las otras. */
+	.mipos-compra__tabla,
+	.mipos-compra__tabla tbody,
+	.mipos-compra__tabla tr,
+	.mipos-compra__tabla td {
+		display: block;
+		width: auto;
+	}
+
+	.mipos-compra__tabla thead {
+		display: none;
+	}
+
+	.mipos-compra__tabla tr {
+		border-bottom: 1px solid var(--mipos-line);
+		padding: 8px 0;
+	}
+
+	.mipos-compra__tabla td {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 10px;
+		border-bottom: 0;
+		padding: 3px 8px;
+	}
+
+	.mipos-compra__tabla td::before {
+		content: attr( data-colname );
+		color: #646970;
+	}
+
+	.mipos-compra__tabla td:first-child::before {
+		content: none;
+	}
+
+	.mipos-compra__qty,
+	.mipos-compra__costo,
+	.mipos-compra__dto-linea,
+	.mipos-compra__dto-campo input {
+		min-height: 40px;
+		font-size: 16px;
+	}
+
+	/* En la tarjeta, el descuento y su "= $57.150 c/u" van juntos a la
+	   derecha, no uno debajo del otro a lo ancho de la fila. */
+	.mipos-compra__celda-dto {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+
+	.mipos-compra__neto {
+		flex: 1 0 100%;
+		text-align: right;
+	}
+
+	/* ---- Selector de período (Reportes y Gastos) ---- */
+
+	.mipos-range {
+		gap: 8px;
+	}
+
+	.mipos-range__item {
+		padding: 8px 14px;
+		font-size: 14px;
+	}
+
+	/* En el escritorio estos dos bloques se empujan al borde derecho con
+	   `margin-left: auto`; en el teléfono eso los sacaba de la pantalla. */
+	.mipos-range__custom,
+	.mipos-docs {
+		display: flex;
+		flex-wrap: wrap;
+		width: 100%;
+		margin-left: 0;
+		gap: 8px;
+	}
+
+	.mipos-range__custom input[type="date"] {
+		flex: 1;
+		min-width: 0;
+		min-height: 40px;
+		font-size: 16px;
+	}
+
+	.mipos-range__custom .button,
+	.mipos-docs .button {
+		min-height: 40px;
+	}
+
+	/* Dos por línea. Con `flex: 1` a secas cada botón se llevaba el ancho
+	   completo y los cuatro documentos quedaban uno debajo del otro. */
+	.mipos-docs .button {
+		flex: 1 1 calc(50% - 4px);
+		text-align: center;
+	}
+
+	/* Los campos de archivo traen un ancho propio que ignora al contenedor y
+	   se salen por el costado. */
+	.mipos-wrap input[type="file"] {
+		max-width: 100%;
+	}
+
+	/* ---- Cosas que se tocan con el dedo ----
+
+	   Un enlace de 18 px de alto se falla más de lo que se acierta. Los radios
+	   y las casillas de WordPress vienen de 25 px: se agranda la etiqueta
+	   entera, que es lo que en realidad se toca. */
+
+	.mipos-wrap .button-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+	}
+
+	.mipos-wrap .form-table label,
+	.mipos-wrap fieldset label {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 36px;
+	}
+
+	/* El tamaño de la casilla y del radio en el teléfono lo pone WordPress y
+	   hay que dejarlo en paz: sube el control a 25 px y ajusta el interior a
+	   esa medida (el visto a 30 px con márgenes negativos, para que tape la
+	   casilla; el punto del radio a 9 px con 7 px de margen, que es justo lo
+	   que cabe en los 23 px de adentro).
+
+	   Acá había un `width/height: 22px` con un `::before` de 14 px y 3 px de
+	   margen. Encogía el control por debajo de lo que WordPress dimensiona y
+	   dejaba el punto del radio de 9 px + 7 px de margen sin espacio: salía
+	   aplastado, ovalado. Y como toque para el dedo, 25 px es mejor que 22
+	   de todos modos, que era lo que este bloque buscaba. */
+
+	/* ---- Ajustes ---- */
+
+	/* El `max-width` fijo le decía a `auto-fill` que cabían 6 columnas de
+	   78 px, y esos 508 px estiraban la tabla entera. Con el ancho libre,
+	   la grilla vuelve a contar las columnas que de verdad caben. */
+	.mipos-media {
+		max-width: 100%;
+	}
+
+	/* La vista previa de la boleta no baja de 302 px: que se deslice sola. */
+	.mipos-receipt-preview {
+		overflow-x: auto;
+	}
+
+	/* ---- Recuadros de resumen y KPIs ---- */
+
+	.mipos-kpis {
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		gap: 10px;
+	}
+
+	/* `.mipos-summary` es un flex sin `flex-grow`: los recuadros se quedaban en
+	   su ancho de contenido y dejaban ~120 px muertos a la derecha de cada
+	   fila. Acá van de a dos, repartiendo el ancho completo. */
+	.mipos-summary {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.mipos-summary__item {
+		min-width: 0;
+		padding: 10px 12px;
+	}
+
+	/* Si el último queda solo, que ocupe la fila entera en vez de dejar media
+	   fila vacía. */
+	.mipos-summary__item:last-child:nth-child(odd),
+	.mipos-kpi:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+
+	/* A la mitad de ancho, los rótulos en mayúsculas necesitan algo menos de
+	   cuerpo para no partirse en tres líneas. */
+	.mipos-summary__label,
+	.mipos-kpi__label {
+		font-size: 11px;
+		letter-spacing: 0.03em;
+	}
+
+	.mipos-summary__item strong {
+		font-size: 18px;
+	}
+
+	/* A media pantalla, 26 px no le alcanzan a un monto largo como
+	   "-$270.272": se salía de la tarjeta. */
+	.mipos-kpi strong {
+		font-size: 20px;
+	}
+
+	.mipos-kpi,
+	.mipos-summary__item {
+		overflow-wrap: break-word;
+	}
+
+	.mipos-kpi {
+		padding: 12px 14px;
+	}
+
+	.mipos-summary__period {
+		font-size: 14px !important;
+	}
+
+	.mipos-two-col {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---------- Abonos (1.86.0) ---------- */
+
+/* Las cifras a la derecha, calificadas con la tabla: `.mipos-num` sola
+   (0,1,0) pierde contra `.widefat th` (0,1,1) y el título quedaba a la
+   izquierda de su columna de números. Trampa 13. */
+.mipos-abonos-table th.mipos-num,
+.mipos-abonos-table td.mipos-num {
+	text-align: right;
+}
+
+/* La tabla va con ancho automático: las columnas cortas se achican a lo que
+   traen y el cliente y la nota se quedan con el resto. Lo que no tiene que
+   partirse en dos renglones se dice; solo en el computador, porque en el
+   teléfono cada celda ya es su propio renglón de la tarjeta. */
+@media screen and ( min-width: 783px ) {
+	.mipos-abonos-table .mipos-abonos-col--fecha,
+	.mipos-abonos-table .mipos-abonos-col--monto,
+	.mipos-abonos-table .mipos-abonos-col--medio,
+	.mipos-abonos-table .mipos-abonos-col--saldo,
+	.mipos-abonos-table .mipos-abonos-col--acciones {
+		white-space: nowrap;
+		width: 1%;
+	}
+}
+
+/* La hora debajo de la fecha, en el computador. En el teléfono la fecha es
+   el título de la tarjeta y la hora va al lado: "28/10/2026 01:50". */
+@media screen and ( min-width: 783px ) {
+	.mipos-abonos-table td.mipos-abonos-col--fecha .mipos-hint {
+		display: block;
+	}
+}
+
+/* El teléfono del cliente debajo de su nombre. */
+.mipos-abonos-quien {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+/* "Cómo pagaron": el medio a la izquierda y la cifra a la derecha, como una
+   cuenta. El recuadro pide 260 px: a 375 de ancho, al lado del total, le
+   tocaban 170 y "$42.018 · 10 abonos" se partía en dos renglones. Así baja a
+   su propia fila y se lee de corrido. */
+.mipos-summary__item--medios {
+	flex: 1 1 260px;
+	max-width: 420px;
+}
+
+.mipos-abonos-medio {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.mipos-abonos-medio > span:last-child {
+	white-space: nowrap;
+}
+
+/* En el teléfono el resumen es una grilla de dos columnas, no un flex, y ahí
+   el `flex` de arriba no corre: los dos recuadros de Abonos van a lo ancho. */
+@media screen and ( max-width: 782px ) {
+	.mipos-summary--abonos .mipos-summary__item {
+		grid-column: 1 / -1;
+		max-width: none;
+	}
+}
+
+/* Los enlaces a Abonos de Reportes: enteros, nunca "Ver cada" en un renglón
+   y "abono" en el siguiente. */
+.mipos-ir-abonos {
+	white-space: nowrap;
+}
+
+/* Cuando la lista es de un solo cliente, que se vea antes que los números. */
+.mipos-abonos-cliente {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px 14px;
+	background: #fff;
+	border: 1px solid var(--mipos-line);
+	border-left: 4px solid var(--mipos-accent);
+	border-radius: 4px;
+	padding: 10px 14px;
+	margin: 0 0 12px;
+}

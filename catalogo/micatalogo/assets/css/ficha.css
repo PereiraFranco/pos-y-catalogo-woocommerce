@@ -1,0 +1,498 @@
+/**
+ * La ficha de producto, con el aspecto del catálogo.
+ *
+ * El HTML es el de WooCommerce, y sus reglas van con .woocommerce div.product y
+ * similares. Por eso acá todo arranca en .micat.micat-ficha div.product: si no,
+ * esas reglas ganan por especificidad.
+ *
+ * Lo que manda en la página es la foto. La columna de datos va sin caja a propósito,
+ * para que no sea una tarjeta más al lado de otra.
+ */
+
+.micat.micat-ficha {
+	max-width: 1240px;
+	margin-right: auto;
+	margin-left: auto;
+}
+
+/* ---------- Foto y datos ---------- */
+
+.micat.micat-ficha div.product {
+	display: grid;
+	grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+	gap: 24px 48px;
+	align-items: start;
+}
+
+/* Todo lo que no sea foto o datos ocupa el ancho entero: pestañas y tarjetas. */
+.micat.micat-ficha div.product > * {
+	grid-column: 1 / -1;
+}
+
+.micat.micat-ficha div.product > div.images,
+.micat.micat-ficha div.product > div.summary {
+	float: none;
+	width: auto;
+	margin: 0;
+}
+
+.micat.micat-ficha div.product > div.images {
+	grid-column: 1;
+}
+
+.micat.micat-ficha div.product > div.summary {
+	grid-column: 2;
+}
+
+/* La insignia va sobre la foto, y por eso pide su misma celda. */
+.micat.micat-ficha div.product > span.onsale {
+	position: relative;
+	top: auto;
+	left: auto;
+	z-index: 2;
+	grid-row: 1;
+	grid-column: 1;
+	justify-self: start;
+	align-self: start;
+	min-width: 0;
+	min-height: 0;
+	padding: 3px 10px;
+	margin: 12px;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.4;
+	color: #fff;
+	background: #dc2626;
+	border-radius: 999px;
+}
+
+.micat.micat-ficha div.product > div.images {
+	grid-row: 1;
+}
+
+.micat.micat-ficha div.product > div.summary {
+	grid-row: 1;
+}
+
+.micat.micat-ficha div.product div.images .woocommerce-product-gallery__wrapper {
+	margin: 0;
+}
+
+.micat.micat-ficha div.product div.images .flex-viewport,
+.micat.micat-ficha div.product div.images > .woocommerce-product-gallery__wrapper > .woocommerce-product-gallery__image {
+	overflow: hidden;
+	background: #fff;
+	/* Con outline y no con border: el carrusel calcula el ancho de cada foto con el
+	   de esta caja, y un borde hace asomar 2 px de la foto siguiente. */
+	outline: 1px solid var(--micat-borde);
+	outline-offset: -1px;
+	border-radius: var(--micat-card-radio);
+}
+
+/* Las miniaturas ya sirven para cambiar de foto. Royal Addons le prende estas flechas
+   al carrusel de toda la tienda, y sin sus estilos quedan como una lista suelta. */
+.micat.micat-ficha div.product div.images .flex-direction-nav {
+	display: none;
+}
+
+/* La misma caja cuadrada de las tarjetas: las fotos vienen de cualquier proporción. */
+.micat.micat-ficha div.product div.images .woocommerce-product-gallery__image > a {
+	display: block;
+	aspect-ratio: 1;
+}
+
+.micat.micat-ficha div.product div.images .woocommerce-product-gallery__image > a > img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.micat.micat-ficha div.product div.images .woocommerce-product-gallery__image--placeholder img {
+	width: 100%;
+	object-fit: contain;
+	border: 1px solid var(--micat-borde);
+	border-radius: var(--micat-card-radio);
+}
+
+.micat.micat-ficha div.product div.images .flex-control-thumbs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 0;
+	margin: 12px 0 0;
+}
+
+.micat.micat-ficha div.product div.images .flex-control-thumbs li {
+	float: none;
+	width: 72px;
+	margin: 0;
+}
+
+.micat.micat-ficha div.product div.images .flex-control-thumbs li img {
+	aspect-ratio: 1;
+	object-fit: contain;
+	background: #fff;
+	border: 1px solid var(--micat-borde);
+	border-radius: 8px;
+}
+
+.micat.micat-ficha div.product div.images .flex-control-thumbs li img.flex-active {
+	border-color: var(--micat-color);
+}
+
+/* ---------- Datos ---------- */
+
+.micat.micat-ficha div.product .product_title {
+	margin: 0 0 12px;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.25;
+	color: var(--micat-texto);
+}
+
+/* El precio es lo segundo que se mira después de la foto. */
+.micat.micat-ficha div.product p.price,
+.micat.micat-ficha div.product span.price {
+	margin: 0 0 12px;
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--micat-precio);
+}
+
+.micat.micat-ficha div.product p.price del,
+.micat.micat-ficha div.product span.price del {
+	font-size: 18px;
+	font-weight: 400;
+	color: var(--micat-suave);
+	opacity: 1;
+}
+
+.micat.micat-ficha div.product p.price ins,
+.micat.micat-ficha div.product span.price ins {
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.micat.micat-ficha div.product .woocommerce-product-details__short-description {
+	margin: 0 0 16px;
+	color: var(--micat-texto);
+}
+
+.micat.micat-ficha div.product .stock {
+	margin: 0 0 16px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--micat-color);
+}
+
+.micat.micat-ficha div.product .stock.out-of-stock {
+	color: #b91c1c;
+}
+
+/* ---------- Comprar ---------- */
+
+.micat.micat-ficha div.product form.cart {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: stretch;
+	padding: 0;
+	margin: 0 0 20px;
+}
+
+.micat.micat-ficha div.product form.cart::before,
+.micat.micat-ficha div.product form.cart::after {
+	content: none;
+}
+
+.micat.micat-ficha div.product form.cart div.quantity {
+	float: none;
+	margin: 0;
+}
+
+.micat.micat-ficha div.product form.cart .qty {
+	width: 76px;
+	height: 46px;
+	padding: 0 8px;
+	font-size: 16px;
+	text-align: center;
+	border: 1px solid var(--micat-borde);
+	border-radius: 8px;
+}
+
+.micat.micat-ficha div.product form.cart .qty:focus,
+.micat.micat-ficha div.product form.cart select:focus {
+	border-color: var(--micat-color);
+	outline: 2px solid color-mix(in srgb, var(--micat-color) 25%, transparent);
+}
+
+.micat.micat-ficha div.product form.cart .single_add_to_cart_button {
+	float: none;
+	flex: 1 1 200px;
+	max-width: 320px;
+	min-height: 46px;
+	padding: 0 24px;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: #fff;
+	background: var(--micat-color);
+	border: 1px solid var(--micat-color);
+	border-radius: 8px;
+}
+
+.micat.micat-ficha div.product form.cart .single_add_to_cart_button:hover {
+	color: #fff;
+	background: var(--micat-color);
+	filter: brightness(0.92);
+}
+
+.micat.micat-ficha div.product form.cart .single_add_to_cart_button:focus-visible {
+	outline: 2px solid var(--micat-color);
+	outline-offset: 2px;
+}
+
+.micat.micat-ficha div.product form.cart .single_add_to_cart_button.disabled,
+.micat.micat-ficha div.product form.cart .single_add_to_cart_button:disabled {
+	opacity: 0.5;
+}
+
+/* Las variaciones ocupan su propia fila, arriba del botón. */
+.micat.micat-ficha div.product form.variations_form {
+	display: block;
+}
+
+.micat.micat-ficha div.product form.cart .variations {
+	width: 100%;
+	margin: 0 0 12px;
+}
+
+.micat.micat-ficha div.product form.cart .variations th,
+.micat.micat-ficha div.product form.cart .variations td {
+	display: block;
+	padding: 0;
+	text-align: left;
+	background: none;
+	border: 0;
+}
+
+.micat.micat-ficha div.product form.cart .variations label {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.micat.micat-ficha div.product form.cart .variations select {
+	width: 100%;
+	max-width: 320px;
+	height: 44px;
+	padding: 0 10px;
+	margin: 0 0 8px;
+	border: 1px solid var(--micat-borde);
+	border-radius: 8px;
+}
+
+.micat.micat-ficha div.product .woocommerce-variation-add-to-cart {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: stretch;
+}
+
+/* ---------- Categorías y compartir ---------- */
+
+.micat.micat-ficha div.product .product_meta {
+	font-size: 14px;
+	color: var(--micat-suave);
+}
+
+.micat.micat-ficha div.product .product_meta > span {
+	display: block;
+	margin-bottom: 4px;
+}
+
+/* Las etiquetas son de uso interno, como «destacados»: no le dicen nada a quien compra. */
+.micat.micat-ficha div.product .product_meta .tagged_as {
+	display: none;
+}
+
+.micat.micat-ficha div.product .summary a,
+.micat.micat-ficha div.product .woocommerce-Tabs-panel a {
+	color: var(--micat-color);
+}
+
+.micat.micat-ficha .micat-compartir {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-top: 16px;
+	font-size: 14px;
+	color: var(--micat-suave);
+}
+
+.micat.micat-ficha div.product .summary .micat-compartir a {
+	padding: 6px 12px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: var(--micat-texto);
+	text-decoration: none;
+	background: #fff;
+	border: 1px solid var(--micat-borde);
+	border-radius: 999px;
+}
+
+.micat.micat-ficha div.product .summary .micat-compartir a:hover {
+	color: var(--micat-color);
+	border-color: var(--micat-color);
+}
+
+/* ---------- Pestañas ---------- */
+
+.micat.micat-ficha div.product .woocommerce-tabs {
+	margin-top: 16px;
+}
+
+.micat.micat-ficha div.product .woocommerce-tabs ul.tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px;
+	padding: 0;
+	margin: 0 0 20px;
+	overflow: visible;
+	border-bottom: 1px solid var(--micat-borde);
+}
+
+.micat.micat-ficha div.product .woocommerce-tabs ul.tabs::before,
+.micat.micat-ficha div.product .woocommerce-tabs ul.tabs::after,
+.micat.micat-ficha div.product .woocommerce-tabs ul.tabs li::before,
+.micat.micat-ficha div.product .woocommerce-tabs ul.tabs li::after {
+	content: none;
+}
+
+.micat.micat-ficha div.product .woocommerce-tabs ul.tabs li {
+	padding: 0;
+	margin: 0 0 -1px;
+	background: none;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+}
+
+.micat.micat-ficha div.product .woocommerce-tabs ul.tabs li.active {
+	background: none;
+	border-bottom-color: var(--micat-color);
+}
+
+.micat.micat-ficha div.product .woocommerce-tabs ul.tabs li a {
+	padding: 8px 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--micat-suave);
+	text-decoration: none;
+}
+
+.micat.micat-ficha div.product .woocommerce-tabs ul.tabs li.active a {
+	color: var(--micat-texto);
+}
+
+.micat.micat-ficha div.product .woocommerce-tabs .panel {
+	max-width: 75ch;
+	margin: 0;
+}
+
+/* WooCommerce repite «Descripción» adentro de la pestaña que ya se llama así. */
+.micat.micat-ficha div.product .woocommerce-tabs .panel > h2:first-child {
+	display: none;
+}
+
+/* ---------- Tarjetas de abajo ---------- */
+
+.micat.micat-ficha .micat-ficha-seccion {
+	margin-top: 32px;
+}
+
+.micat.micat-ficha .micat-ficha-seccion h2 {
+	margin: 0 0 16px;
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.25;
+	color: var(--micat-texto);
+}
+
+/* ---------- Avisos del carrito ---------- */
+
+.micat.micat-ficha .woocommerce-notices-wrapper:empty {
+	display: none;
+}
+
+.micat.micat-ficha .woocommerce-message,
+.micat.micat-ficha .woocommerce-error,
+.micat.micat-ficha .woocommerce-info {
+	margin: 0 0 16px;
+	border-top-color: var(--micat-color);
+	border-radius: 8px;
+}
+
+.micat.micat-ficha .woocommerce-message::before,
+.micat.micat-ficha .woocommerce-info::before {
+	color: var(--micat-color);
+}
+
+.micat.micat-ficha .woocommerce-message .button {
+	color: #fff;
+	background: var(--micat-color);
+	border-radius: 8px;
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1024px) {
+	.micat.micat-ficha div.product {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 24px 28px;
+	}
+
+	.micat.micat-ficha div.product .product_title {
+		font-size: 24px;
+	}
+
+	.micat.micat-ficha div.product p.price,
+	.micat.micat-ficha div.product span.price {
+		font-size: 28px;
+	}
+}
+
+/* ---------- Teléfono ---------- */
+
+@media (max-width: 767px) {
+	.micat.micat-ficha div.product {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* Una sola columna: la foto y los datos dejan de compartir fila. */
+	.micat.micat-ficha div.product > div.images,
+	.micat.micat-ficha div.product > div.summary {
+		grid-row: auto;
+		grid-column: 1;
+	}
+
+	.micat.micat-ficha div.product > span.onsale {
+		grid-row: 1;
+	}
+
+	.micat.micat-ficha div.product > div.images {
+		grid-row: 1;
+	}
+
+	.micat.micat-ficha div.product form.cart .single_add_to_cart_button {
+		max-width: none;
+	}
+
+	.micat.micat-ficha .micat-ficha-seccion h2 {
+		font-size: 20px;
+	}
+}

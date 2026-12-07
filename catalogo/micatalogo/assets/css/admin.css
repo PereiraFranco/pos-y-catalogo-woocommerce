@@ -1,0 +1,387 @@
+/**
+ * Pantallas del panel: ajustes y categorizador.
+ */
+
+.micat-admin .micat-intro {
+	max-width: 70ch;
+	font-size: 14px;
+}
+
+.micat-admin .micat-medicion {
+	padding: 14px 16px;
+	margin: 16px 0;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-left: 4px solid #2271b1;
+	border-radius: 2px;
+}
+
+.micat-admin .micat-medicion-resultado {
+	margin: 10px 0 0;
+	font-size: 14px;
+}
+
+.micat-admin .micat-fallos {
+	margin-top: 12px;
+}
+
+.micat-admin .micat-fallos summary {
+	cursor: pointer;
+	color: #2271b1;
+}
+
+.micat-admin .micat-fallos table {
+	margin-top: 10px;
+}
+
+.micat-admin .micat-filtros-admin {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: flex-end;
+	padding: 12px 16px;
+	margin: 16px 0;
+	background: #fff;
+	border: 1px solid #dcdcde;
+}
+
+.micat-admin .micat-filtros-admin label {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	font-size: 13px;
+}
+
+.micat-admin .micat-cuenta-admin {
+	font-size: 13px;
+	color: #646970;
+}
+
+.micat-admin .micat-tabla td,
+.micat-admin .micat-tabla th {
+	vertical-align: top;
+}
+
+.micat-admin .micat-tabla select {
+	max-width: 100%;
+}
+
+.micat-admin .micat-conf {
+	width: 160px;
+	white-space: nowrap;
+}
+
+.micat-admin .micat-barra {
+	display: inline-block;
+	width: 90px;
+	height: 8px;
+	overflow: hidden;
+	vertical-align: middle;
+	background: #f0f0f1;
+	border-radius: 999px;
+}
+
+.micat-admin .micat-barra-rel {
+	display: block;
+	height: 100%;
+	background: #2271b1;
+}
+
+.micat-admin .micat-conf-n {
+	margin-left: 8px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: #646970;
+}
+
+.micat-admin .micat-acciones {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	flex-wrap: wrap;
+	margin-top: 16px;
+}
+
+.micat-admin .micat-ojo {
+	padding: 10px 12px;
+	background: #fcf9e8;
+	border-left: 4px solid #dba617;
+}
+
+.micat-admin .micat-tramos {
+	max-width: 420px;
+	margin-top: 12px;
+}
+
+.micat-admin .micat-porque code {
+	display: inline-block;
+	margin: 0 2px 2px 0;
+	padding: 1px 6px;
+	font-size: 11px;
+	background: #f0f0f1;
+}
+
+.micat-admin .micat-nada {
+	color: #a7aaad;
+}
+
+/* Todas las categorías como casillas: un producto puede estar en cuantas
+   corresponda, así que no alcanza con un par de desplegables. Con filas de
+   altura pareja la tabla se vuelve ilegible, así que acá las celdas se alinean
+   arriba. */
+.micat-admin .micat-cats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 12px;
+	min-width: 260px;
+	max-width: 460px;
+}
+
+.micat-admin .micat-cat {
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+	padding: 1px 4px;
+	font-size: 12px;
+	line-height: 1.7;
+	border-radius: 3px;
+}
+
+.micat-admin .micat-cat input {
+	margin: 0;
+}
+
+/* Las que propondría el categorizador, para que se distingan de las otras
+   cuarenta sin tener que leerlas todas. */
+.micat-admin .micat-sug {
+	font-weight: 600;
+	background: #f0f6fc;
+	box-shadow: inset 0 0 0 1px #c5d9ed;
+}
+
+.micat-admin .micat-pct {
+	font-size: 11px;
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+	color: #646970;
+}
+
+/* La raya entre las sugeridas y el resto. */
+.micat-admin .micat-corte {
+	flex-basis: 100%;
+	height: 0;
+	margin: 5px 0;
+	border-top: 1px dashed #dcdcde;
+}
+
+.micat-admin .micat-marcar-sug {
+	margin-left: 8px;
+	font-size: 11px;
+	font-weight: 400;
+}
+
+.micat-admin .micat-tiene {
+	width: 160px;
+}
+
+.micat-admin .micat-chip-admin {
+	display: inline-block;
+	padding: 1px 7px;
+	margin: 1px 2px 1px 0;
+	font-size: 11px;
+	color: #3c434a;
+	background: #f0f0f1;
+	border-radius: 999px;
+}
+
+.micat-admin .micat-faltantes {
+	max-width: 1000px;
+	margin-bottom: 8px;
+}
+
+.micat-admin .micat-faltantes td {
+	vertical-align: middle;
+}
+
+.micat-admin .micat-faltantes-n {
+	width: 90px;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.micat-admin .micat-faltantes summary {
+	cursor: pointer;
+	color: #2271b1;
+}
+
+.micat-admin .micat-ejemplos {
+	margin: 6px 0 0 18px;
+	font-size: 12px;
+	color: #50575e;
+	list-style: disc;
+}
+
+/* ---------------------------------------------------------------------------
+   El panel en el teléfono.
+
+   El corte es el de WordPress (782 px), no el de Elementor: estas pantallas
+   viven dentro del panel y tienen que doblarse cuando se dobla el panel, que
+   a los 782 ya apila su propio menú y agranda los campos. Los 767/1024 de
+   Elementor mandan en el catálogo público, que es otra cancha.
+
+   Las tablas se apilan en tarjetas, una por fila, con el rótulo de cada campo
+   sacado de data-colname. Sin esto, a 375 px la tabla medía 563 px de ancho y
+   la página entera se iba 198 px para la derecha: no es que se viera apretada,
+   es que había que arrastrar la pantalla para leer la columna de seguridad.
+   --------------------------------------------------------------------------- */
+@media screen and (max-width: 782px) {
+
+	.micat-admin .micat-tabla,
+	.micat-admin .micat-tabla tbody,
+	.micat-admin .micat-faltantes,
+	.micat-admin .micat-faltantes tbody {
+		display: block;
+		width: auto;
+	}
+
+	/* Del encabezado solo sobrevive el botón de marcar las sugeridas: los
+	   rótulos ya los pone cada celda. */
+	.micat-admin .micat-tabla thead,
+	.micat-admin .micat-faltantes thead {
+		display: block;
+	}
+
+	.micat-admin .micat-tabla thead tr,
+	.micat-admin .micat-faltantes thead tr {
+		display: block;
+	}
+
+	.micat-admin .micat-tabla thead th,
+	.micat-admin .micat-tabla thead td,
+	.micat-admin .micat-faltantes thead th,
+	.micat-admin .micat-faltantes thead td {
+		display: none;
+	}
+
+	.micat-admin .micat-tabla thead th.micat-th-cats {
+		display: block;
+		padding: 8px 12px;
+	}
+
+	.micat-admin .micat-tabla thead th.micat-th-cats > span {
+		display: none;
+	}
+
+	.micat-admin .micat-marcar-sug {
+		margin-left: 0;
+		font-size: 13px;
+	}
+
+	/* Cada fila, una tarjeta. */
+	.micat-admin .micat-tabla tbody tr {
+		display: block;
+		padding: 10px 12px;
+		border-top: 1px solid #c3c4c7;
+	}
+
+	.micat-admin .micat-tabla tbody td {
+		display: block;
+		width: auto;
+		padding: 5px 0;
+		border: 0;
+	}
+
+	.micat-admin .micat-tabla tbody td[data-colname]::before {
+		content: attr(data-colname);
+		display: block;
+		margin-bottom: 3px;
+		font-size: 11px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: .03em;
+		color: #646970;
+	}
+
+	/* El nombre del producto manda en la tarjeta, así que no lleva rótulo. */
+	.micat-admin .micat-titulo-fila {
+		padding-bottom: 8px !important;
+		font-size: 15px;
+		font-weight: 600;
+	}
+
+	/* Los anchos fijos del escritorio se cuelan si no se anulan acá. */
+	.micat-admin .micat-cats {
+		min-width: 0;
+		max-width: none;
+	}
+
+	.micat-admin .micat-conf,
+	.micat-admin .micat-tiene {
+		width: auto;
+	}
+
+	/* Con más espacio, las casillas se tocan mejor con el dedo. */
+	.micat-admin .micat-cat {
+		padding: 3px 6px;
+		font-size: 13px;
+	}
+
+	/* En «Categorías que faltan» la casilla y el nombre van juntos en la
+	   primera línea: separarlos deja un cuadradito suelto arriba de todo. */
+	.micat-admin .micat-faltantes tbody tr {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		padding: 10px 12px;
+		border-top: 1px solid #c3c4c7;
+	}
+
+	.micat-admin .micat-faltantes tbody td,
+	.micat-admin .micat-faltantes tbody th {
+		padding: 4px 0;
+		border: 0;
+	}
+
+	.micat-admin .micat-faltantes tbody .check-column {
+		width: 28px;
+	}
+
+	.micat-admin .micat-faltantes-nombre {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.micat-admin .micat-faltantes-nombre .regular-text {
+		width: 100%;
+	}
+
+	.micat-admin .micat-faltantes tbody td[data-colname] {
+		flex-basis: 100%;
+	}
+
+	.micat-admin .micat-faltantes tbody td[data-colname]::before {
+		content: attr(data-colname) ': ';
+		font-size: 11px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: .03em;
+		color: #646970;
+	}
+
+	.micat-admin .micat-faltantes-n {
+		text-align: left;
+	}
+
+	/* Las tablas de la medición son de lectura y van dentro de un <details>
+	   cerrado: la de tramos entra sola, y la de "dónde propuso otra" se
+	   desliza de costado dentro de su propia caja en vez de arrastrar la
+	   página entera. */
+	.micat-admin .micat-tramos {
+		max-width: 100%;
+	}
+
+	.micat-admin .micat-fallos table {
+		display: block;
+		overflow-x: auto;
+	}
+}

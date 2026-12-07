@@ -1,0 +1,30 @@
+# Copia de referencia del plugin de la tienda: es privada.
+/mipos/
+
+# La página para vender plugins, guardada para más adelante.
+/sitio-plugins/
+
+# Repositorios aparte que viven dentro de esta carpeta.
+/sitio/
+/esp/
+
+# Inicio de sesión automático para sacar capturas en local. Nunca va a un sitio
+# publicado, así que tampoco al repositorio, ni el script que lo usa.
+/entorno/captura-local.php
+/herramientas/capturas.py
+
+# El catálogo real de la tienda (nombres, precios y stock) con que corren las
+# pruebas del catálogo.
+/catalogo/pruebas/productos.json
+
+# Rutas privadas que leen los agentes.
+/mipos-publico/Agentes/privado.md
+
+# Paquetes armados: se generan con make_zip_mipos_publico.py y catalogo/make_zip.py.
+*.zip
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini

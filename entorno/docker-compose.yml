@@ -1,0 +1,66 @@
+# Entorno local de la demo pública (mipos-publico + micatalogo).
+#
+# Separado a propósito del `scratchpad-*` de la tienda: otra base, otro puerto
+# (8898) y otro volumen, para que probar la demo nunca toque esos datos.
+#
+# Los dos plugins van montados directo desde el disco: lo que se edita en
+# J:\FrancoLab se ve al recargar, sin copiar nada.
+#
+#   docker compose -p francolab up -d
+#   docker compose -p francolab exec cli sh /lab/entorno/montar.sh
+name: francolab
+
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: wp
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - db:/var/lib/mysql
+
+  wp:
+    image: wordpress:6.5-apache
+    depends_on: [db]
+    ports:
+      - "8898:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wp
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_DEBUG', true );
+        define( 'WP_DEBUG_LOG', true );
+        define( 'WP_DEBUG_DISPLAY', false );
+        define( 'DISALLOW_FILE_EDIT', true );
+    volumes:
+      - wp:/var/www/html
+      - ../mipos-publico:/var/www/html/wp-content/plugins/mipos-publico
+      - ../catalogo/micatalogo:/var/www/html/wp-content/plugins/micatalogo
+      - ..:/lab
+
+  # El usuario va por número (33 = www-data en la imagen Debian de `wp`). La
+  # imagen `cli` es Alpine y ahí www-data es el 82: con el nombre, todo lo que
+  # escribe queda con un dueño que `wp` no reconoce.
+  cli:
+    image: wordpress:cli
+    depends_on: [wp]
+    user: "33:33"
+    command: tail -f /dev/null
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wp
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+    volumes:
+      - wp:/var/www/html
+      - ../mipos-publico:/var/www/html/wp-content/plugins/mipos-publico
+      - ../catalogo/micatalogo:/var/www/html/wp-content/plugins/micatalogo
+      - ..:/lab
+
+volumes:
+  db:
+  wp:
