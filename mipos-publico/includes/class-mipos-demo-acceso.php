@@ -485,6 +485,12 @@ class MIPOS_Demo_Acceso {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?php esc_html_e( 'Probar el POS — Demo', 'mipos' ); ?></title>
+<?php
+// Esta página no pasa por el tema ni por wp_head(): el ícono del sitio
+// (Ajustes → Generales) hay que pedirlo aparte. Sin ícono configurado no
+// escribe nada.
+wp_site_icon();
+?>
 <style>
 :root{--fondo:#f6f4ef;--tinta:#1d1b18;--suave:#5f5a52;--marca:#0f6b4f;--sobre-marca:#fff;--borde:#ddd7cc;--caja:#fff}
 @media (prefers-color-scheme:dark){:root{--fondo:#151412;--tinta:#f1ede6;--suave:#b3ab9f;--marca:#4fc79c;--sobre-marca:#0b1f18;--borde:#36322c;--caja:#1e1c19}}

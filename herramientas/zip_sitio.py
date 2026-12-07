@@ -19,7 +19,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIGEN = os.path.join(RAIZ, "sitio")
 DESTINO = os.path.join(RAIZ, "sitio.zip")
 
-ARCHIVOS = ["index.html", "estilos.css", "app.js", "Franco-Pereira-CV.pdf", ".htaccess"]
+ARCHIVOS = ["index.html", "estilos.css", "app.js", "tema.js", "Franco-Pereira-CV.pdf", ".htaccess"]
 CARPETAS = ["img"]
 
 

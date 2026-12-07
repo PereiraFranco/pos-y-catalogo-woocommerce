@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       POS y Fiados — Demo pública
  * Description:       Versión de demostración del punto de venta: cada visitante entra con una cuenta temporal, ve solo sus datos y todo se reinicia cada día.
- * Version:           1.86.3-demo.1
+ * Version:           1.86.3-demo.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Franco Pereira
@@ -27,7 +27,7 @@ if ( defined( 'MIPOS_VERSION' ) ) {
 	return;
 }
 
-define( 'MIPOS_VERSION', '1.86.3-demo.1' );
+define( 'MIPOS_VERSION', '1.86.3-demo.2' );
 define( 'MIPOS_FILE', __FILE__ );
 define( 'MIPOS_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MIPOS_URL', plugin_dir_url( __FILE__ ) );
